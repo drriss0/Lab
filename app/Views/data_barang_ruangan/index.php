@@ -263,11 +263,11 @@
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                                     <div class="form-group" style="margin-bottom: 0;">
                                         <label class="form-label" style="font-weight: 600; color: #374151;">Kapasitas Meja</label>
-                                        <input type="number" class="form-control" name="kapasitas_meja" min="0" value="<?= (int)($r['kapasitas_meja'] ?? 0) ?>" />
+                                        <input type="number" class="form-control" name="kapasitas_meja" min="1" required value="<?= (int)($r['kapasitas_meja'] ?? 0) ?>" />
                                     </div>
                                     <div class="form-group" style="margin-bottom: 0;">
                                         <label class="form-label" style="font-weight: 600; color: #374151;">Kapasitas Kursi</label>
-                                        <input type="number" class="form-control" name="kapasitas_kursi" min="0" value="<?= (int)($r['kapasitas_kursi'] ?? 0) ?>" />
+                                        <input type="number" class="form-control" name="kapasitas_kursi" min="1" required value="<?= (int)($r['kapasitas_kursi'] ?? 0) ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -281,7 +281,7 @@
                                 
                                 <div class="form-group" style="margin-bottom: 0;">
                                     <label class="form-label" style="font-weight: 600; color: #374151;">Dosen Penanggung Jawab</label>
-                                    <input type="text" class="form-control" name="penanggung_jawab" value="<?= esc($r['penanggung_jawab'] ?? '') ?>" />
+                                    <input type="text" class="form-control" name="penanggung_jawab" required value="<?= esc($r['penanggung_jawab'] ?? '') ?>" />
                                 </div>
                                 
                                 <div class="form-group" style="margin-bottom: 0;">
@@ -347,11 +347,11 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label class="form-label" style="font-weight: 600; color: #374151;">Kapasitas Meja</label>
-                                <input type="number" class="form-control" name="kapasitas_meja" min="0" placeholder="0" />
+                                <input type="number" class="form-control" name="kapasitas_meja" min="1" required placeholder="0" />
                             </div>
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label class="form-label" style="font-weight: 600; color: #374151;">Kapasitas Kursi</label>
-                                <input type="number" class="form-control" name="kapasitas_kursi" min="0" placeholder="0" />
+                                <input type="number" class="form-control" name="kapasitas_kursi" min="1" required placeholder="0" />
                             </div>
                         </div>
 
@@ -366,7 +366,7 @@
                         
                         <div class="form-group" style="margin-bottom: 0;">
                             <label class="form-label" style="font-weight: 600; color: #374151;">Dosen Penanggung Jawab</label>
-                            <input type="text" class="form-control" name="penanggung_jawab" placeholder="Contoh: Melani, S.Kom" />
+                            <input type="text" class="form-control" name="penanggung_jawab" required placeholder="Contoh: Melani, S.Kom" />
                         </div>
                         
                         <div class="form-group" style="margin-bottom: 0;">

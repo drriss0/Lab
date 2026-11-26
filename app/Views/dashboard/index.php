@@ -104,8 +104,8 @@ $stats = $stats ?? ['total_inventaris' => 0, 'status_tersedia' => 0, 'total_rusa
 <div id="print-header" style="display:none;">
     <div style="display: flex; align-items: center; position: relative; border-bottom: 3px double #F05A1A; padding-bottom: 16px; margin-bottom: 24px;">
         <img src="<?= base_url('assets/img/ftik-logo.png') ?>" alt="Logo" style="width: 85px; position: absolute; left: 10px;" onerror="this.style.display='none'">
-        <div style="width: 100%; text-align: center; padding: 0 100px;">
-            <h2 style="font-size: 18px; font-weight: 800; margin: 0 0 4px 0; text-transform: uppercase; color: #F05A1A; letter-spacing: 0.5px;">FAKULTAS TEKNOLOGI INFORMASI DAN KOMUNIKASI</h2>
+        <div style="width: 100%; text-align: center; padding: 0 24px 0 104px;">
+            <h2 style="font-size: 17px; font-weight: 800; margin: 0 0 4px 0; text-transform: uppercase; color: #F05A1A; letter-spacing: 0.3px;">FAKULTAS TEKNOLOGI INFORMASI DAN KOMUNIKASI</h2>
             <h3 style="font-size: 14px; font-weight: 700; margin: 0 0 6px 0; text-transform: uppercase; color: #374151;">Universitas Semarang</h3>
             <p style="font-size: 11px; margin: 0; color: #6B7280; font-weight: 400; line-height: 1.4;">Jl. Soekarno Hatta, Tlogosari, Pedurungan, Kota Semarang, Jawa Tengah 50196<br/>
                Telp: (024) 6702757 | Email: ftik@usm.ac.id | Website: ftik.usm.ac.id</p>

@@ -35,6 +35,14 @@ class Modul extends BaseController
         $fileModul = $this->request->getFile('file_modul');
         $judul     = $this->request->getPost('judul');
 
+        if (trim((string) $judul) === '') {
+            return redirect()->back()->with('error', 'Judul modul wajib diisi.');
+        }
+
+        if ($fileModul === null) {
+            return redirect()->back()->with('error', 'Upload file modul gagal atau tidak valid.');
+        }
+
         if (! $fileModul->isValid() || $fileModul->hasMoved()) {
             return redirect()->back()->with('error', 'Upload file modul gagal atau tidak valid.');
         }
@@ -54,7 +62,7 @@ class Modul extends BaseController
         $allowedExts = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'zip'];
 
         $mimeType  = $fileModul->getMimeType();
-        $extension = strtolower($fileModul->getClientExtension());
+        $extension = strtolower($fileModul->getExtension());
 
         if (! in_array($mimeType, $allowedMimes) || ! in_array($extension, $allowedExts)) {
             return redirect()->back()->with('error', 'Tipe file tidak diizinkan. Hanya file PDF, Word, PowerPoint, Excel, atau ZIP yang dapat diupload.');
@@ -66,10 +74,10 @@ class Modul extends BaseController
         }
 
         $newName = $fileModul->getRandomName();
-        $fileModul->move(ROOTPATH . 'public/uploads/modul', $newName);
+        $fileModul->move(FCPATH . 'uploads/modul', $newName);
 
         $this->modulModel->save([
-            'judul'      => $judul,
+            'judul'      => trim((string) $judul),
             'file_modul' => $newName,
             'is_active'  => 1,
         ]);

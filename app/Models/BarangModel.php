@@ -80,7 +80,7 @@ class BarangModel extends Model
                 SUM(stok_peminjaman) AS total_peminjaman,
                 SUM(jumlah_dipinjam) AS total_dipinjam,
                 SUM(jumlah_rusak) AS total_rusak,
-                SUM(stok_gudang + jumlah_digunakan + stok_peminjaman + jumlah_dipinjam) AS total_inventaris
+                SUM(stok_gudang + jumlah_digunakan + stok_peminjaman + jumlah_dipinjam + jumlah_rusak) AS total_inventaris
             ')
             ->get()
             ->getRowArray();

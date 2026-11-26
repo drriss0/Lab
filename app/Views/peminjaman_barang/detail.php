@@ -132,7 +132,7 @@
     table.layout-print { width: 100%; border: none !important; border-collapse: collapse; margin: 0; }
     table.layout-print > thead > tr > td { border: none !important; padding: 0 !important; height: 1.5cm; background: transparent !important; }
     table.layout-print > tfoot > tr > td { border: none !important; padding: 0 !important; height: 1.5cm; background: transparent !important; }
-    table.layout-print > tbody > tr > td { border: none !important; padding: 0 1.5cm !important; background: transparent !important; }
+    table.layout-print > tbody > tr > td { border: none !important; padding: 0 1cm !important; background: transparent !important; }
     
     @page { margin: 0; }
 }
@@ -221,7 +221,7 @@ foreach ($barang_list as $b) {
             </label>
 
             <button onclick="window.print()" style="background:#FFF3EE;color:#F05A1A;border:1px solid #FCD9C5;padding:10px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.2s;" onmouseover="this.style.background='#FFD5C2';" onmouseout="this.style.background='#FFF3EE';">
-                <i class="ri-printer-line" style="font-size: 16px;"></i> Export
+                <i class="ri-printer-line" style="font-size: 16px;"></i> Cetak
             </button>
         </div>
     </div>
@@ -252,16 +252,17 @@ foreach ($barang_list as $b) {
                     foreach ($barang_list as $b):
                         $isDitarik    = in_array($b['status'], ['ditarik', 'digudang', 'pelaporan_rusak']);
                         $kondisi      = $b['kondisi'] ?? 'Baik';
-                        $kondisiClass = match($kondisi) {
-                            'Rusak Ringan', 'Perlu ganti' => 'badge-rusak-ringan',
-                            'Rusak Berat', 'Rusak', 'Tidak bisa digunakan' => 'badge-rusak-berat',
-                            default        => 'badge-baik',
-                        };
-                        $kondisiIcon = match($kondisi) {
-                            'Rusak Ringan', 'Perlu ganti' => '<i class="ri-refresh-line"></i>',
-                            'Rusak Berat', 'Rusak', 'Tidak bisa digunakan' => '<i class="ri-close-line"></i>',
-                            default        => '<i class="ri-check-line"></i>',
-                        };
+                        $kondisiLower = strtolower(trim($kondisi));
+                        if (in_array($kondisiLower, ['rusak berat', 'rusak', 'tidak bisa digunakan'])) {
+                            $kondisiClass = 'badge-rusak-berat';
+                            $kondisiIcon  = '<i class="ri-close-line"></i>';
+                        } elseif (str_contains($kondisiLower, 'rusak') || str_contains($kondisiLower, 'perbai') || str_contains($kondisiLower, 'ganti')) {
+                            $kondisiClass = 'badge-rusak-ringan';
+                            $kondisiIcon  = '<i class="ri-tools-line"></i>';
+                        } else {
+                            $kondisiClass = 'badge-baik';
+                            $kondisiIcon  = '<i class="ri-check-line"></i>';
+                        }
                         $tglDist      = $b['tanggal'] ? date('d/m/y', strtotime($b['tanggal'])) : '—';
                         $sudahAlokasi = !empty($b['alokasi_ke_ruangan']);
                         $katLower     = strtolower($b['nama_kategori'] ?? 'lainnya');
@@ -355,9 +356,8 @@ foreach ($barang_list as $b) {
                                             <i class="ri-delete-bin-line"></i>
                                         </button>
                                         
-                                        <form id="formHapusRiwayat_<?= $b['id_distribusi'] ?>" action="<?= base_url('data-barang-ruangan/hapus-distribusi') ?>" method="post" style="display:none;">
+                                        <form id="formHapusRiwayat_<?= $b['id_distribusi'] ?>" action="<?= base_url('barang/distribusi/' . encode_id($b['id_distribusi']) . '/hapus') ?>" method="post" style="display:none;">
                                             <?= csrf_field() ?>
-                                            <input type="hidden" name="id_distribusi" value="<?= encode_id($b['id_distribusi']) ?>">
                                         </form>
                                     <?php endif; ?>
                                 </div>
@@ -509,7 +509,7 @@ foreach ($barang_list as $b) {
     <div class="pr-kop" style="text-align: center; margin-bottom: 24px; position: relative; border-bottom: 3px double #F05A1A; padding-bottom: 16px;">
         <img src="<?= base_url('assets/img/ftik-logo.png') ?>" alt="Logo" onerror="this.style.display='none'" style="position: absolute; left: 0; top: 0; height: 75px; width: auto;">
         <div style="padding-left: 80px;">
-            <div style="font-size: 18px; font-weight: 800; color: #F05A1A; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Fakultas Teknologi Informasi dan Komunikasi</div>
+            <div style="font-size: 17px; font-weight: 800; color: #F05A1A; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 4px;">Fakultas Teknologi Informasi dan Komunikasi</div>
             <div style="font-size: 15px; font-weight: 700; color: #374151; margin-bottom: 6px;">UNIVERSITAS SEMARANG</div>
             <div style="font-size: 11px; color: #4B5563; line-height: 1.4;">
                 Jl. Soekarno Hatta, Tlogosari, Pedurungan, Kota Semarang, Jawa Tengah 50196<br>

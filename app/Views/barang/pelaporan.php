@@ -69,7 +69,7 @@
                 <i class="ri-equalizer-line"></i> Filter
             </button>
             <button onclick="window.print()" id="btnExportPelaporan" style="background:#FFF3EE;color:#F05A1A;border:1px solid #FCD9C5;padding:10px 20px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.2s;" onmouseover="this.style.background='#FFD5C2';" onmouseout="this.style.background='#FFF3EE';">
-                <i class="ri-printer-line" style="font-size: 16px;"></i> Export
+                <i class="ri-printer-line" style="font-size: 16px;"></i> Cetak
             </button>
         </div>
     </div>
@@ -121,7 +121,7 @@
                         <td><span class="badge <?= $stClass ?>"><?= $stLabel ?></span></td>
                         <td style="text-align:center;">
                             <button type="button"
-                               onclick="isiEditRusak(<?= htmlspecialchars(json_encode($p)) ?>)"
+                               onclick="isiEditRusak(<?= htmlspecialchars(json_encode($p)) ?>, '<?= encode_id((int) $p['id']) ?>')"
                                style="background: #3B82F6; color: white; width: 32px; height: 32px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border: none; cursor: pointer;"
                                title="Edit">
                                 <i class="ri-pencil-fill" style="font-size: 16px;"></i>
@@ -253,10 +253,6 @@
                         <input type="radio" name="filter_lapor_status" value="semua" checked style="accent-color: var(--primary); transform: scale(1.2);">
                     </label>
                     <label style="border: 1px solid var(--gray-200); border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-                        <span style="font-size: 14px; font-weight: 500; color: var(--gray-700);">Menunggu</span>
-                        <input type="radio" name="filter_lapor_status" value="menunggu" style="accent-color: var(--primary); transform: scale(1.2);">
-                    </label>
-                    <label style="border: 1px solid var(--gray-200); border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
                         <span style="font-size: 14px; font-weight: 500; color: var(--gray-700);">Sedang Diperbaiki</span>
                         <input type="radio" name="filter_lapor_status" value="sedang_diperbaiki" style="accent-color: var(--primary); transform: scale(1.2);">
                     </label>
@@ -309,7 +305,6 @@
                     <div class="form-group">
                         <label class="form-label">Status</label>
                         <select class="form-control" name="status" id="edit_rusak_status" required style="appearance: none; background: url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%236B7280\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'6 9 12 15 18 9\'></polyline></svg>') no-repeat right 12px center; background-color: #fff;">
-                            <option value="menunggu">Menunggu</option>
                             <option value="sedang_diperbaiki">Sedang Diperbaiki</option>
                             <option value="selesai">Selesai</option>
                         </select>
@@ -378,12 +373,12 @@ function terapkanFilterPelaporan() {
     closeModal('modalFilterPelaporan');
 }
 
-function isiEditRusak(data) {
+function isiEditRusak(data, hashId) {
     var form = document.getElementById('formEditRusak');
-    form.action = '<?= base_url('barang/pelaporan') ?>/' + data.id + '/edit';
+    form.action = '<?= base_url('barang/pelaporan') ?>/' + hashId + '/edit';
     document.getElementById('edit_rusak_ruangan').value = data.id_ruangan || '';
     document.getElementById('edit_rusak_tingkat').value = data.tingkat_kerusakan || 'rusak_ringan';
-    document.getElementById('edit_rusak_status').value = data.status || 'menunggu';
+    document.getElementById('edit_rusak_status').value = data.status || 'sedang_diperbaiki';
     document.getElementById('edit_rusak_jumlah').value = data.jumlah;
     openModal('modalEditRusak');
 }

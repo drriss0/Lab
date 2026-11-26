@@ -87,15 +87,30 @@ class Pengajuan extends BaseController
             return redirect()->back()->withInput()->with('error', 'NIP / NIDN wajib diisi.');
         }
 
+        $namaBarang = $this->request->getPost('nama_barang');
+        if (empty(trim((string)$namaBarang))) {
+            return redirect()->back()->withInput()->with('error', 'Nama barang wajib diisi.');
+        }
+
+        $jumlah = (int) $this->request->getPost('jumlah');
+        if ($jumlah <= 0) {
+            return redirect()->back()->withInput()->with('error', 'Jumlah harus lebih dari 0.');
+        }
+
+        $urgensi = $this->request->getPost('urgensi') ?: 'sedang';
+        if (! in_array($urgensi, ['tinggi', 'sedang', 'rendah'], true)) {
+            return redirect()->back()->withInput()->with('error', 'Urgensi tidak valid.');
+        }
+
         $this->db()->table('pengajuan_inventaris')->insert([
             'nama_pengaju'       => trim($namaPengaju),
             'nim_nik'            => trim((string)$nimNik),
-            'nama_barang'        => $this->request->getPost('nama_barang'),
+            'nama_barang'        => trim((string)$namaBarang),
             'kategori_pengajuan' => $this->request->getPost('kategori_pengajuan'),
             'kebutuhan_jurusan'  => $this->request->getPost('kebutuhan_jurusan'),
             'kategori'           => $this->request->getPost('kategori'),
-            'jumlah'             => (int) $this->request->getPost('jumlah'),
-            'urgensi'            => $this->request->getPost('urgensi') ?: 'sedang',
+            'jumlah'             => $jumlah,
+            'urgensi'            => $urgensi,
             'keterangan'         => $keterangan,
             'tanggal'            => date('Y-m-d'),
             'status'             => 'menunggu',
@@ -142,15 +157,30 @@ class Pengajuan extends BaseController
             return redirect()->back()->withInput()->with('error', 'NIP / NIDN wajib diisi.');
         }
 
+        $namaBarang = $this->request->getPost('nama_barang');
+        if (empty(trim((string)$namaBarang))) {
+            return redirect()->back()->withInput()->with('error', 'Nama barang wajib diisi.');
+        }
+
+        $jumlah = (int) $this->request->getPost('jumlah');
+        if ($jumlah <= 0) {
+            return redirect()->back()->withInput()->with('error', 'Jumlah harus lebih dari 0.');
+        }
+
+        $urgensi = $this->request->getPost('urgensi');
+        if (! in_array($urgensi, ['tinggi', 'sedang', 'rendah'], true)) {
+            return redirect()->back()->withInput()->with('error', 'Urgensi tidak valid.');
+        }
+
         $this->db()->table('pengajuan_inventaris')->where('id', $id)->update([
             'nama_pengaju'       => trim($namaPengaju),
             'nim_nik'            => trim((string)$nimNik),
-            'nama_barang'        => $this->request->getPost('nama_barang'),
+            'nama_barang'        => trim((string)$namaBarang),
             'kategori_pengajuan' => $this->request->getPost('kategori_pengajuan'),
             'kebutuhan_jurusan'  => $this->request->getPost('kebutuhan_jurusan'),
             'kategori'           => $this->request->getPost('kategori'),
-            'jumlah'             => (int)$this->request->getPost('jumlah'),
-            'urgensi'        => $this->request->getPost('urgensi'),
+            'jumlah'             => $jumlah,
+            'urgensi'        => $urgensi,
             'keterangan'     => $keterangan,
             'status'         => 'menunggu',       // reset ke menunggu setelah diedit
             'updated_at'     => date('Y-m-d H:i:s'),
@@ -218,6 +248,11 @@ class Pengajuan extends BaseController
 
         if (! $pengajuan) {
             return redirect()->to(base_url('pengajuan'))->with('error', 'Data tidak ditemukan.');
+        }
+
+        if (in_array($pengajuan['status'], ['selesai', 'ditolak'])) {
+            return redirect()->to(base_url('pengajuan'))
+                ->with('error', 'Pengajuan ini sudah final (Selesai/Ditolak) dan tidak dapat direvisi lagi.');
         }
 
         $db->table('pengajuan_inventaris')

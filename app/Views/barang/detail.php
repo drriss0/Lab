@@ -61,10 +61,10 @@
     #print-report .pr-kop-text {
         width: 100%;
         text-align: center;
-        padding: 0 100px; /* Sisakan ruang untuk logo */
+        padding: 0 24px 0 104px; /* Sisakan ruang untuk logo */
     }
     #print-report .pr-kop h2 {
-        font-size: 18px; font-weight: 800; margin: 0 0 4px 0; text-transform: uppercase; color: #F05A1A; letter-spacing: 0.5px;
+        font-size: 17px; font-weight: 800; margin: 0 0 4px 0; text-transform: uppercase; color: #F05A1A; letter-spacing: 0.3px;
     }
     #print-report .pr-kop h3 {
         font-size: 14px; font-weight: 700; margin: 0 0 6px 0; text-transform: uppercase; color: #374151;
@@ -122,7 +122,7 @@
     table.layout-print { width: 100%; border: none !important; border-collapse: collapse; margin: 0; }
     table.layout-print > thead > tr > td { border: none !important; padding: 0 !important; height: 1.5cm; background: transparent !important; }
     table.layout-print > tfoot > tr > td { border: none !important; padding: 0 !important; height: 1.5cm; background: transparent !important; }
-    table.layout-print > tbody > tr > td { border: none !important; padding: 0 1.5cm !important; background: transparent !important; }
+    table.layout-print > tbody > tr > td { border: none !important; padding: 0 1cm !important; background: transparent !important; }
     
     @page { 
         margin: 0; /* Reset margin 0 agar teks URL/Tanggal bawaan browser hilang total */
@@ -172,7 +172,7 @@ $total = (int)$b['stok_gudang'] + (int)$b['jumlah_digunakan'] + (int)($b['stok_p
             <i class="ri-edit-line" style="font-size: 16px;"></i> Edit
         </button>
         <button onclick="window.print()" id="btnExportDetail" style="background:#FFF3EE;color:#F05A1A;border:1px solid #FCD9C5;padding:10px 20px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.2s;" onmouseover="this.style.background='#FFD5C2';" onmouseout="this.style.background='#FFF3EE';">
-            <i class="ri-printer-line" style="font-size: 16px;"></i> Export
+            <i class="ri-printer-line" style="font-size: 16px;"></i> Cetak
         </button>
     </div>
 </div>

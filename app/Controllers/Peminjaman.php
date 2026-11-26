@@ -29,7 +29,7 @@ class Peminjaman extends BaseController
     public function index(): string|\CodeIgniter\HTTP\RedirectResponse
     {
         if ($redirect = $this->checkAuth()) return $redirect;
-        if ($redirect = deny_if_not('admin', 'tu')) return $redirect;
+        if ($redirect = deny_if_not('admin', 'tu', 'koordinator_lab')) return $redirect;
 
         $keyword      = $this->request->getGet('q');
         $filterStatus = $this->request->getGet('status');
@@ -99,7 +99,7 @@ class Peminjaman extends BaseController
     public function detail(string $hash): string|\CodeIgniter\HTTP\RedirectResponse
     {
         if ($redirect = $this->checkAuth()) return $redirect;
-        if ($redirect = deny_if_not('admin', 'tu')) return $redirect;
+        if ($redirect = deny_if_not('admin', 'tu', 'koordinator_lab')) return $redirect;
 
         $idBarang = $this->decodeId($hash);
         if (!$idBarang) {
@@ -141,7 +141,7 @@ class Peminjaman extends BaseController
     public function updatePj(string $hash): \CodeIgniter\HTTP\RedirectResponse
     {
         if ($redirect = $this->checkAuth()) return $redirect;
-        if ($redirect = deny_if_not('admin', 'tu')) return $redirect;
+        if ($redirect = deny_if_not('admin', 'tu', 'koordinator_lab')) return $redirect;
 
         $idBarang = $this->decodeId($hash);
         if (!$idBarang) {
@@ -178,6 +178,22 @@ class Peminjaman extends BaseController
         if (! $barang) {
             return redirect()->to(base_url('peminjaman-barang'))
                 ->with('error', 'Barang tidak ditemukan.');
+        }
+
+        $namaPeminjam   = trim((string) $this->request->getPost('nama_peminjam'));
+        $tanggalPinjam  = trim((string) $this->request->getPost('tanggal_pinjam'));
+        $tenggatKembali = trim((string) $this->request->getPost('tenggat_kembali'));
+
+        if ($namaPeminjam === '') {
+            return redirect()->back()->withInput()->with('error', 'Nama peminjam wajib diisi.');
+        }
+
+        if ($tanggalPinjam === '') {
+            return redirect()->back()->withInput()->with('error', 'Tanggal pinjam wajib diisi.');
+        }
+
+        if ($tenggatKembali === '') {
+            return redirect()->back()->withInput()->with('error', 'Tenggat kembali wajib diisi.');
         }
 
         $jumlah         = (int) $this->request->getPost('jumlah');
@@ -251,12 +267,12 @@ class Peminjaman extends BaseController
 
         $this->peminjamanModel->insert([
             'id_barang'        => $idBarang,
-            'nama_peminjam'    => $this->request->getPost('nama_peminjam'),
+            'nama_peminjam'    => $namaPeminjam,
             'nim_nik'          => $this->request->getPost('nim_nik'),
             'no_telp'          => $this->request->getPost('no_telp'),
             'jumlah'           => $jumlah,
-            'tanggal_pinjam'   => $this->request->getPost('tanggal_pinjam'),
-            'tenggat_kembali'  => $this->request->getPost('tenggat_kembali'),
+            'tanggal_pinjam'   => $tanggalPinjam,
+            'tenggat_kembali'  => $tenggatKembali,
             'status'           => 'dipinjam',
             'keterangan'       => $keterangan,
             'foto_dokumentasi' => $fotoNama,
@@ -288,6 +304,22 @@ class Peminjaman extends BaseController
         $id = decode_id($hash);
         $pinjam = $this->peminjamanModel->find($id);
         if (! $pinjam) return redirect()->to(base_url('peminjaman-barang'));
+
+        $namaPeminjam   = trim((string) $this->request->getPost('nama_peminjam'));
+        $tanggalPinjam  = trim((string) $this->request->getPost('tanggal_pinjam'));
+        $tenggatKembali = trim((string) $this->request->getPost('tenggat_kembali'));
+
+        if ($namaPeminjam === '') {
+            return redirect()->back()->withInput()->with('error', 'Nama peminjam wajib diisi.');
+        }
+
+        if ($tanggalPinjam === '') {
+            return redirect()->back()->withInput()->with('error', 'Tanggal pinjam wajib diisi.');
+        }
+
+        if ($tenggatKembali === '') {
+            return redirect()->back()->withInput()->with('error', 'Tenggat kembali wajib diisi.');
+        }
 
         $jumlahBaru     = (int) $this->request->getPost('jumlah');
         $statusBaru     = $this->request->getPost('status');
@@ -378,12 +410,12 @@ class Peminjaman extends BaseController
         }
 
         $this->peminjamanModel->update($id, [
-            'nama_peminjam'    => $this->request->getPost('nama_peminjam'),
+            'nama_peminjam'    => $namaPeminjam,
             'nim_nik'          => $this->request->getPost('nim_nik'),
             'no_telp'          => $this->request->getPost('no_telp'),
             'jumlah'           => $jumlahBaru,
-            'tanggal_pinjam'   => $this->request->getPost('tanggal_pinjam'),
-            'tenggat_kembali'  => $this->request->getPost('tenggat_kembali'),
+            'tanggal_pinjam'   => $tanggalPinjam,
+            'tenggat_kembali'  => $tenggatKembali,
             'tanggal_kembali'  => $statusBaru === 'kembali' ? date('Y-m-d') : null,
             'status'           => $statusBaru,
             'keterangan'       => $keterangan,
@@ -487,22 +519,32 @@ class Peminjaman extends BaseController
 
         $idBarang = $pinjam['id_barang'];
 
+        $db = \Config\Database::connect();
+        $db->transStart();
+
         // Kembalikan stok_peminjaman jika masih aktif
         if (in_array($pinjam['status'], ['dipinjam', 'terlambat'])) {
             $barang = $this->barangModel->find($idBarang);
-            $this->barangModel->update($idBarang, [
-                'stok_peminjaman' => (int)($barang['stok_peminjaman'] ?? 0) + (int)$pinjam['jumlah'],
-                'jumlah_dipinjam' => max(0, (int)$barang['jumlah_dipinjam'] - (int)$pinjam['jumlah']),
-            ]);
+            if ($barang) {
+                $this->barangModel->update($idBarang, [
+                    'stok_peminjaman' => (int)($barang['stok_peminjaman'] ?? 0) + (int)$pinjam['jumlah'],
+                    'jumlah_dipinjam' => max(0, (int)$barang['jumlah_dipinjam'] - (int)$pinjam['jumlah']),
+                ]);
+            }
         }
 
-        // Hapus foto dokumentasi
+        $this->peminjamanModel->delete($id);
+
+        $db->transComplete();
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
+
+        // Hapus foto dokumentasi hanya setelah transaksi sukses
         if (!empty($pinjam['foto_dokumentasi'])) {
             $path = FCPATH . 'uploads/peminjaman/' . $pinjam['foto_dokumentasi'];
             if (is_file($path)) unlink($path);
         }
-
-        $this->peminjamanModel->delete($id);
 
         return redirect()->to(base_url('peminjaman-barang'))
             ->with('success', 'Data peminjaman berhasil dihapus!');
@@ -590,7 +632,11 @@ class Peminjaman extends BaseController
             return redirect()->back()->with('error', $exception->getMessage());
         }
 
+        $db = \Config\Database::connect();
+        $db->transStart();
+
         $berhasil = 0;
+        $fotoToDelete = [];
         foreach ($ids as $hash) {
             $id = decode_id($hash);
             if (!$id) continue;
@@ -602,19 +648,29 @@ class Peminjaman extends BaseController
             
             if (in_array($pinjam['status'], ['dipinjam', 'terlambat'])) {
                 $barang = $this->barangModel->find($idBarang);
-                $this->barangModel->update($idBarang, [
-                    'stok_peminjaman' => (int)($barang['stok_peminjaman'] ?? 0) + (int)$pinjam['jumlah'],
-                    'jumlah_dipinjam' => max(0, (int)$barang['jumlah_dipinjam'] - (int)$pinjam['jumlah']),
-                ]);
+                if ($barang) {
+                    $this->barangModel->update($idBarang, [
+                        'stok_peminjaman' => (int)($barang['stok_peminjaman'] ?? 0) + (int)$pinjam['jumlah'],
+                        'jumlah_dipinjam' => max(0, (int)$barang['jumlah_dipinjam'] - (int)$pinjam['jumlah']),
+                    ]);
+                }
             }
             
             if (!empty($pinjam['foto_dokumentasi'])) {
-                $path = FCPATH . 'uploads/peminjaman/' . $pinjam['foto_dokumentasi'];
-                if (is_file($path)) unlink($path);
+                $fotoToDelete[] = FCPATH . 'uploads/peminjaman/' . $pinjam['foto_dokumentasi'];
             }
             
             $this->peminjamanModel->delete($id);
             $berhasil++;
+        }
+
+        $db->transComplete();
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
+
+        foreach ($fotoToDelete as $path) {
+            if (is_file($path)) unlink($path);
         }
 
         return redirect()->back()->with('success', "$berhasil data peminjaman berhasil dihapus secara permanen.");

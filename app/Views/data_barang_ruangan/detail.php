@@ -141,7 +141,7 @@ tr.row-selected td {
     table.layout-print { width: 100%; border: none !important; border-collapse: collapse; margin: 0; }
     table.layout-print > thead > tr > td { border: none !important; padding: 0 !important; height: 1.5cm; background: transparent !important; }
     table.layout-print > tfoot > tr > td { border: none !important; padding: 0 !important; height: 1.5cm; background: transparent !important; }
-    table.layout-print > tbody > tr > td { border: none !important; padding: 0 1.5cm !important; background: transparent !important; }
+    table.layout-print > tbody > tr > td { border: none !important; padding: 0 1cm !important; background: transparent !important; }
     
     @page { margin: 0; }
 }
@@ -293,9 +293,9 @@ foreach ($barang_list as $b) {
 
             <div style="width:1px; height:24px; background:#E5E7EB; margin:0 4px;"></div>
             
-            <!-- Export -->
+            <!-- Cetak -->
             <button onclick="window.print()" class="btn" style="background:#FFF3EE; color:#F05A1A; border:1px solid #FCD9C5; padding:8px 16px; font-size: 13px;">
-                <i class="ri-printer-line" style="font-size:16px;"></i> Export
+                <i class="ri-printer-line" style="font-size:16px;"></i> Cetak
             </button>
         </div>
     </div>
@@ -810,7 +810,7 @@ foreach ($barang_list as $b) {
     <div class="pr-kop" style="text-align: center; margin-bottom: 24px; position: relative; border-bottom: 3px double #F05A1A; padding-bottom: 16px;">
         <img src="<?= base_url('assets/img/ftik-logo.png') ?>" alt="Logo" onerror="this.style.display='none'" style="position: absolute; left: 0; top: 0; height: 75px; width: auto;">
         <div style="padding-left: 80px;">
-            <div style="font-size: 18px; font-weight: 800; color: #F05A1A; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Fakultas Teknologi Informasi dan Komunikasi</div>
+            <div style="font-size: 17px; font-weight: 800; color: #F05A1A; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 4px;">Fakultas Teknologi Informasi dan Komunikasi</div>
             <div style="font-size: 15px; font-weight: 700; color: #374151; margin-bottom: 6px;">UNIVERSITAS SEMARANG</div>
             <div style="font-size: 11px; color: #4B5563; line-height: 1.4;">
                 Jl. Soekarno Hatta, Tlogosari, Pedurungan, Kota Semarang, Jawa Tengah 50196<br>
@@ -1303,7 +1303,7 @@ function openModalLaporRusak(idDistribusi, namaBarang, unitNo) {
 // ── Modal Lapor Rusak (Massal/Bulk) ──────────────────────────────────────
 function openModalBulkLaporRusak() {
     var dt = $('#tabelBarangRuangan').DataTable();
-    var checks = dt.$('.check-tarik:checked');
+    var checks = dt.$('.check-tarik:checked[data-type="active"]');
     if (checks.length === 0) return;
 
     document.getElementById('bulk-lapor-count').innerText = checks.length;

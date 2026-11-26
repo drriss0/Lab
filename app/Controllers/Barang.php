@@ -216,6 +216,10 @@ class Barang extends BaseController
         $jumlah          = (int) $this->request->getPost('jumlah');
         $tujuan          = $this->request->getPost('tujuan_distribusi') ?? 'ruangan';
 
+        if (! in_array($tujuan, ['ruangan', 'peminjaman'], true)) {
+            return redirect()->back()->with('error', 'Tujuan distribusi tidak valid.');
+        }
+
         if ($jumlah <= 0) {
             return redirect()->back()->with('error', 'Jumlah harus lebih dari 0.');
         }
@@ -365,10 +369,20 @@ class Barang extends BaseController
         $dist = $this->distribusiModel->find($idDistribusi);
         if (! $dist) return redirect()->to(base_url('dashboard'));
 
+        if (($dist['status'] ?? '') !== 'digunakan') {
+            return redirect()->back()->with('error', 'Unit ini sudah tidak berstatus digunakan sehingga tidak dapat ditarik lagi.');
+        }
+
         $idBarang = $dist['id_barang'];
         $jumlah   = (int)$dist['jumlah'];
         $barang   = $this->barangModel->find($idBarang);
         $tujuan   = $dist['tujuan_distribusi'] ?? 'ruangan';
+
+        if ($tujuan === 'peminjaman') {
+            if ((int)($barang['stok_peminjaman'] ?? 0) < $jumlah) {
+                return redirect()->back()->with('error', 'Stok peminjaman tidak mencukupi untuk menarik unit ini.');
+            }
+        }
 
         // Tarik distribusi + update stok dalam satu transaction
         $db = \Config\Database::connect();
@@ -400,7 +414,7 @@ class Barang extends BaseController
     public function hapusDistribusi(string $hash): \CodeIgniter\HTTP\RedirectResponse
     {
         if ($redirect = $this->checkAuth()) return $redirect;
-        if ($redirect = deny_if_not('admin')) return $redirect;
+        if ($redirect = deny_if_not('admin', 'koordinator_lab')) return $redirect;
         $idDistribusi = $this->decodeId($hash);
         if (! $idDistribusi) return redirect()->back()->with('error', 'Link tidak valid.');
 
@@ -433,6 +447,8 @@ class Barang extends BaseController
             return redirect()->back()->with('error', $exception->getMessage());
         }
 
+        $db = \Config\Database::connect();
+        $db->transStart();
         $berhasil = 0;
         foreach ($ids as $hash) {
             $id = $this->decodeId((string)$hash);
@@ -445,6 +461,12 @@ class Barang extends BaseController
             $jumlah   = (int)$dist['jumlah'];
             $barang   = $this->barangModel->find($idBarang);
             $tujuan   = $dist['tujuan_distribusi'] ?? 'ruangan';
+
+            if ($tujuan === 'peminjaman') {
+                if ((int)($barang['stok_peminjaman'] ?? 0) < $jumlah) {
+                    continue;
+                }
+            }
 
             $this->distribusiModel->tarikBarang($id);
 
@@ -461,6 +483,11 @@ class Barang extends BaseController
                 ]);
             }
             $berhasil++;
+        }
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
         }
 
         return redirect()->back()->with('success', "$berhasil barang berhasil ditarik kembali ke gudang!");
@@ -543,18 +570,36 @@ class Barang extends BaseController
                 ->with('error', 'Stok di unit Peminjaman tidak mencukupi. Tersedia: ' . (int)($barang['stok_peminjaman'] ?? 0));
         }
 
+        $namaPeminjam   = trim((string) $this->request->getPost('nama_peminjam'));
+        $tanggalPinjam  = trim((string) $this->request->getPost('tanggal_pinjam'));
+        $tenggatKembali = trim((string) $this->request->getPost('tenggat_kembali'));
+
+        if ($namaPeminjam === '') {
+            return redirect()->back()->withInput()->with('error', 'Nama peminjam wajib diisi.');
+        }
+
+        if ($tanggalPinjam === '') {
+            return redirect()->back()->withInput()->with('error', 'Tanggal pinjam wajib diisi.');
+        }
+
+        if ($tenggatKembali === '') {
+            return redirect()->back()->withInput()->with('error', 'Tenggat kembali wajib diisi.');
+        }
+
         $keterangan = $this->request->getPost('keterangan');
         if (!is_valid_keterangan($keterangan)) {
             return redirect()->back()->withInput()->with('error', 'Keterangan tidak valid. Jika diisi, wajib mengandung minimal 3 karakter alfabet.');
         }
 
+        $db = \Config\Database::connect();
+        $db->transStart();
         $this->peminjamanModel->insert([
             'id_barang'      => $id,
-            'nama_peminjam'  => $this->request->getPost('nama_peminjam'),
+            'nama_peminjam'  => $namaPeminjam,
             'nim_nik'        => $this->request->getPost('nim_nik'),
             'jumlah'         => $jumlah,
-            'tanggal_pinjam' => $this->request->getPost('tanggal_pinjam'),
-            'tenggat_kembali' => $this->request->getPost('tenggat_kembali'),
+            'tanggal_pinjam' => $tanggalPinjam,
+            'tenggat_kembali' => $tenggatKembali,
             'status'         => 'dipinjam',
             'keterangan'     => $keterangan,
         ]);
@@ -563,6 +608,11 @@ class Barang extends BaseController
             'stok_peminjaman' => max(0, (int)($barang['stok_peminjaman'] ?? 0) - $jumlah),
             'jumlah_dipinjam' => (int)$barang['jumlah_dipinjam'] + $jumlah,
         ]);
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
 
         return redirect()->to(base_url('barang/' . encode_id($id) . '/peminjaman'))
             ->with('success', 'Data peminjaman berhasil dicatat!');
@@ -578,16 +628,27 @@ class Barang extends BaseController
         $pinjam = $this->peminjamanModel->find($idPeminjaman);
         if (! $pinjam) return redirect()->to(base_url('dashboard'));
 
+        if (! \App\Security\InventoryPolicy::isReturnableLoanStatus((string) ($pinjam['status'] ?? ''))) {
+            return redirect()->back()->with('error', 'Peminjaman ini sudah dikembalikan atau tidak dapat dikembalikan lagi.');
+        }
+
         $idBarang = $pinjam['id_barang'];
         $jumlah   = (int)$pinjam['jumlah'];
         $barang   = $this->barangModel->find($idBarang);
 
+        $db = \Config\Database::connect();
+        $db->transStart();
         $this->peminjamanModel->tandaiKembali($idPeminjaman);
 
         $this->barangModel->update($idBarang, [
             'stok_peminjaman' => (int)($barang['stok_peminjaman'] ?? 0) + $jumlah,
             'jumlah_dipinjam' => max(0, (int)$barang['jumlah_dipinjam'] - $jumlah),
         ]);
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
 
         return redirect()->to(base_url('barang/' . encode_id($idBarang) . '/peminjaman'))
             ->with('success', 'Barang berhasil dicatat sebagai kembali!');
@@ -605,6 +666,8 @@ class Barang extends BaseController
 
         $idBarang = $pinjam['id_barang'];
 
+        $db = \Config\Database::connect();
+        $db->transStart();
         // Jika masih aktif, kurangi status jumlah dipinjam tanpa mengembalikan ke gudang (karena dianggap hilang/rusak/dihapusbukukan)
         if (in_array($pinjam['status'], ['dipinjam', 'terlambat'])) {
             $barang = $this->barangModel->find($idBarang);
@@ -614,9 +677,158 @@ class Barang extends BaseController
         }
 
         $this->peminjamanModel->delete($idPeminjaman);
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
+
+        if (! empty($pinjam['foto_dokumentasi'])) {
+            $pathFoto = FCPATH . 'uploads/peminjaman/' . $pinjam['foto_dokumentasi'];
+            if (is_file($pathFoto)) {
+                @unlink($pathFoto);
+            }
+        }
 
         return redirect()->to(base_url('barang/' . encode_id($idBarang) . '/peminjaman'))
             ->with('success', 'Data peminjaman berhasil dihapus!');
+    }
+
+    public function editPeminjaman(string $hash): \CodeIgniter\HTTP\RedirectResponse
+    {
+        if ($redirect = $this->checkAuth()) return $redirect;
+        if ($redirect = deny_if_not('admin')) return $redirect;
+        $idPeminjaman = $this->decodeId($hash);
+        if (! $idPeminjaman) return redirect()->back()->with('error', 'Link tidak valid.');
+
+        $pinjam = $this->peminjamanModel->find($idPeminjaman);
+        if (! $pinjam) {
+            return redirect()->to(base_url('dashboard'));
+        }
+
+        $namaPeminjam = trim((string) $this->request->getPost('nama_peminjam'));
+        if ($namaPeminjam === '') {
+            return redirect()->back()->withInput()
+                ->with('error', 'Nama peminjam wajib diisi.');
+        }
+
+        $jumlahBaru     = (int) $this->request->getPost('jumlah');
+        $statusBaru     = $this->request->getPost('status');
+        $idBarang       = $pinjam['id_barang'];
+        $barang         = $this->barangModel->find($idBarang);
+
+        if (! \App\Security\InventoryPolicy::isPositiveQuantity($jumlahBaru)) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Jumlah peminjaman harus lebih dari 0.');
+        }
+
+        if (! \App\Security\InventoryPolicy::isLoanStatus((string) $statusBaru)) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Status peminjaman tidak valid.');
+        }
+
+        if (! $barang) {
+            return redirect()->back()->with('error', 'Barang tidak ditemukan.');
+        }
+
+        $selisih        = $jumlahBaru - (int)$pinjam['jumlah'];
+        $stokPeminjaman = (int)($barang['stok_peminjaman'] ?? 0);
+
+        if ($pinjam['status'] === 'kembali' && $statusBaru !== 'kembali'
+            && $jumlahBaru > $stokPeminjaman) {
+            return redirect()->back()
+                ->with('error', 'Stok peminjaman tidak mencukupi untuk reaktivasi. Tersedia: ' . $stokPeminjaman);
+        }
+
+        if ($pinjam['status'] !== 'kembali' && $statusBaru !== 'kembali'
+            && $selisih > $stokPeminjaman) {
+            return redirect()->back()
+                ->with('error', 'Stok peminjaman tidak mencukupi untuk penambahan. Tersedia: ' . $stokPeminjaman);
+        }
+
+        $keterangan = $this->request->getPost('keterangan');
+        if (!is_valid_keterangan($keterangan)) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Keterangan tidak valid. Jika diisi, wajib mengandung minimal 3 karakter alfabet.');
+        }
+
+        // Handle foto upload
+        $fotoLama = $pinjam['foto_dokumentasi'] ?? null;
+        $fotoNama = $fotoLama;
+        $fotoBaruDiunggah = false;
+        $foto = $this->request->getFile('foto_dokumentasi');
+        if ($foto && $foto->isValid() && ! $foto->hasMoved()) {
+            // Validasi MIME type & ukuran server-side
+            $allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+            $allowedExt  = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+            if (! in_array($foto->getMimeType(), $allowedMime)
+                || ! in_array(strtolower($foto->getExtension()), $allowedExt)) {
+                return redirect()->back()->withInput()
+                    ->with('error', 'Format foto tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.');
+            }
+            if ($foto->getSize() > 2 * 1024 * 1024) {
+                return redirect()->back()->withInput()
+                    ->with('error', 'Ukuran foto melebihi batas maksimal 2 MB.');
+            }
+            $fotoNama = $foto->getRandomName();
+            $foto->move(FCPATH . 'uploads/peminjaman', $fotoNama);
+            $fotoBaruDiunggah = true;
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+
+        // Kelola perubahan stok berdasarkan perubahan status
+        if ($pinjam['status'] !== 'kembali' && $statusBaru === 'kembali') {
+            // Dipinjam → Kembali: kembalikan ke pool stok_peminjaman
+            $this->barangModel->update($idBarang, [
+                'stok_peminjaman' => $stokPeminjaman + (int)$pinjam['jumlah'],
+                'jumlah_dipinjam' => max(0, (int)$barang['jumlah_dipinjam'] - (int)$pinjam['jumlah']),
+            ]);
+            $jumlahBaru = (int)$pinjam['jumlah'];
+        } elseif ($pinjam['status'] === 'kembali' && $statusBaru !== 'kembali') {
+            // Kembali → Dipinjam lagi: kurangi dari pool
+            $this->barangModel->update($idBarang, [
+                'stok_peminjaman' => $stokPeminjaman - $jumlahBaru,
+                'jumlah_dipinjam' => (int)$barang['jumlah_dipinjam'] + $jumlahBaru,
+            ]);
+        } elseif ($pinjam['status'] !== 'kembali' && $selisih !== 0) {
+            // Perubahan jumlah saat masih aktif
+            $this->barangModel->update($idBarang, [
+                'stok_peminjaman' => $stokPeminjaman - $selisih,
+                'jumlah_dipinjam' => max(0, (int)$barang['jumlah_dipinjam'] + $selisih),
+            ]);
+        }
+
+        $this->peminjamanModel->update($idPeminjaman, [
+            'nama_peminjam'    => $namaPeminjam,
+            'nim_nik'          => $this->request->getPost('nim_nik'),
+            'no_telp'          => $this->request->getPost('no_telp'),
+            'jumlah'           => $jumlahBaru,
+            'tanggal_pinjam'   => $this->request->getPost('tanggal_pinjam'),
+            'tenggat_kembali'  => $this->request->getPost('tenggat_kembali'),
+            'tanggal_kembali'  => $statusBaru === 'kembali' ? date('Y-m-d') : null,
+            'status'           => $statusBaru,
+            'keterangan'       => $keterangan,
+            'foto_dokumentasi' => $fotoNama,
+        ]);
+
+        $db->transComplete();
+        if (! $db->transStatus()) {
+            if ($fotoBaruDiunggah && is_file(FCPATH . 'uploads/peminjaman/' . $fotoNama)) {
+                @unlink(FCPATH . 'uploads/peminjaman/' . $fotoNama);
+            }
+
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
+
+        if ($fotoBaruDiunggah && $fotoLama
+            && is_file(FCPATH . 'uploads/peminjaman/' . $fotoLama)) {
+            @unlink(FCPATH . 'uploads/peminjaman/' . $fotoLama);
+        }
+
+        return redirect()->to(base_url('barang/' . encode_id($idBarang) . '/peminjaman'))
+            ->with('success', 'Data peminjaman berhasil diperbarui!');
     }
 
     // ============================================================
@@ -660,18 +872,24 @@ class Barang extends BaseController
             return redirect()->back()->with('error', 'Jumlah harus lebih dari 0.');
         }
 
+        if ($jumlah > (int)$barang['stok_gudang']) {
+            return redirect()->back()->with('error', 'Jumlah melebihi stok gudang yang tersedia. Stok tersedia: ' . (int)$barang['stok_gudang']);
+        }
+
         $keterangan = $this->request->getPost('keterangan');
         if (!is_valid_keterangan($keterangan)) {
             return redirect()->back()->withInput()->with('error', 'Keterangan tidak valid. Jika diisi, wajib mengandung minimal 3 karakter alfabet.');
         }
 
+        $db = \Config\Database::connect();
+        $db->transStart();
         $this->pelaporanModel->insert([
             'id_barang'        => $id,
             'id_ruangan'       => $this->request->getPost('id_ruangan') ?: null,
             'jumlah'           => $jumlah,
             'tanggal_lapor'    => $this->request->getPost('tanggal_lapor'),
             'tingkat_kerusakan' => $this->request->getPost('tingkat_kerusakan'),
-            'status'           => 'menunggu',
+            'status'           => 'sedang_diperbaiki',
             'keterangan'       => $keterangan,
         ]);
 
@@ -679,6 +897,11 @@ class Barang extends BaseController
             'jumlah_rusak' => (int)$barang['jumlah_rusak'] + $jumlah,
             'stok_gudang'  => max(0, (int)$barang['stok_gudang'] - $jumlah),
         ]);
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
 
         return redirect()->to(base_url('barang/' . encode_id($id) . '/pelaporan'))
             ->with('success', 'Laporan kerusakan berhasil dicatat!');
@@ -694,8 +917,12 @@ class Barang extends BaseController
         $laporan = $this->pelaporanModel->find($idLaporan);
         if (! $laporan) return redirect()->to(base_url('dashboard'));
 
+        if (($laporan['status'] ?? '') === 'dikembalikan') {
+            return redirect()->back()->with('error', 'Laporan yang sudah dikembalikan tidak dapat diubah statusnya lagi.');
+        }
+
         // Whitelist status yang diizinkan
-        $allowedStatus = ['menunggu', 'sedang_diperbaiki', 'selesai', 'tidak_bisa_diperbaiki'];
+        $allowedStatus = ['sedang_diperbaiki', 'selesai', 'tidak_bisa_diperbaiki'];
         $status = $this->request->getPost('status');
         if (! in_array($status, $allowedStatus)) {
             return redirect()->back()->with('error', 'Status tidak valid.');
@@ -718,7 +945,27 @@ class Barang extends BaseController
         if (! $laporan) return redirect()->to(base_url('dashboard'));
 
         $jumlahBaru = (int) $this->request->getPost('jumlah');
+        if ($jumlahBaru <= 0) {
+            return redirect()->back()->with('error', 'Jumlah harus lebih dari 0.');
+        }
+
+        if (($laporan['status'] ?? '') === 'dikembalikan') {
+            return redirect()->back()->with('error', 'Laporan yang sudah dikembalikan tidak dapat diubah lagi.');
+        }
+
+        $statusBaru = $this->request->getPost('status');
+        $allowedStatus = ['sedang_diperbaiki', 'selesai', 'tidak_bisa_diperbaiki'];
+        if (! in_array($statusBaru, $allowedStatus, true)) {
+            return redirect()->back()->with('error', 'Status tidak valid.');
+        }
+
+        $tingkatPost = $this->request->getPost('tingkat_kerusakan');
+        $tingkatKerusakan = in_array($tingkatPost, ['rusak_ringan', 'rusak_berat'], true)
+            ? $tingkatPost
+            : ($laporan['tingkat_kerusakan'] ?? 'rusak_ringan');
+
         $selisih = $jumlahBaru - (int)$laporan['jumlah'];
+        $barang = null;
 
         if ($selisih != 0) {
             $barang = $this->barangModel->find($laporan['id_barang']);
@@ -727,6 +974,11 @@ class Barang extends BaseController
                 return redirect()->back()
                     ->with('error', 'Stok gudang tidak mencukupi untuk penambahan jumlah rusak. Tersedia: ' . $barang['stok_gudang']);
             }
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+        if ($selisih != 0 && $barang) {
             $this->barangModel->update($laporan['id_barang'], [
                 'jumlah_rusak' => max(0, (int)$barang['jumlah_rusak'] + $selisih),
                 'stok_gudang'  => max(0, (int)$barang['stok_gudang'] - $selisih),
@@ -735,10 +987,15 @@ class Barang extends BaseController
 
         $this->pelaporanModel->update($idLaporan, [
             'id_ruangan'        => $this->request->getPost('id_ruangan') ?: null,
-            'tingkat_kerusakan' => $this->request->getPost('tingkat_kerusakan'),
-            'status'            => $this->request->getPost('status'),
+            'tingkat_kerusakan' => $tingkatKerusakan,
+            'status'            => $statusBaru,
             'jumlah'            => $jumlahBaru,
         ]);
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
 
         return redirect()->to(base_url('barang/' . encode_id($laporan['id_barang']) . '/pelaporan'))
             ->with('success', 'Data laporan kerusakan berhasil diperbarui!');
@@ -771,6 +1028,7 @@ class Barang extends BaseController
             return redirect()->back()->withInput()->with('error', 'Keterangan tidak valid. Jika diisi, wajib mengandung minimal 3 karakter alfabet.');
         }
 
+        $db->transStart();
         // 1. Catat ke tabel barang_masuk
         $db->table('barang_masuk')->insert([
             'id_barang'     => $id,
@@ -784,6 +1042,11 @@ class Barang extends BaseController
             'stok_awal'   => (int)$barang['stok_awal'] + $jumlah,
             'stok_gudang' => (int)$barang['stok_gudang'] + $jumlah,
         ]);
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
 
         return redirect()->to(base_url('barang/' . encode_id($id) . '/detail'))
             ->with('success', 'Stok barang berhasil ditambahkan!');
@@ -805,8 +1068,30 @@ class Barang extends BaseController
                 ->with('error', 'Data barang tidak ditemukan.');
         }
 
-        // Handle foto upload
-        $fotoNama = $barang['foto_barang']; // pertahankan foto lama jika tidak diupload baru
+        $newKode = trim($this->request->getPost('kode_barang') ?? '');
+        if ($newKode !== '' && $newKode !== $barang['kode_barang']) {
+            if ($this->barangModel->where('kode_barang', $newKode)->where('id !=', $id)->first()) {
+                return redirect()->back()->withInput()
+                    ->with('error', 'Gagal: Kode barang "' . esc($newKode) . '" sudah digunakan oleh barang lain.');
+            }
+        }
+
+        $namaBarangPost = $this->request->getPost('nama_barang');
+        if ($namaBarangPost !== null && trim((string) $namaBarangPost) === '') {
+            return redirect()->back()->withInput()
+                ->with('error', 'Nama barang wajib diisi.');
+        }
+
+        $spesifikasiPost = $this->request->getPost('spesifikasi');
+        if ($spesifikasiPost !== null && strlen((string) $spesifikasiPost) > 5000) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Spesifikasi maksimal 5000 karakter.');
+        }
+
+        // Validasi foto upload terlebih dahulu tanpa memindahkan/menghapus file
+        $fotoLama = $barang['foto_barang'];
+        $fotoNama = $fotoLama; // pertahankan foto lama jika tidak diupload baru
+        $fotoBaruDiunggah = false;
         $foto = $this->request->getFile('foto_barang');
         if ($foto && $foto->isValid() && ! $foto->hasMoved()) {
             // Validasi MIME type (server-side)
@@ -822,25 +1107,13 @@ class Barang extends BaseController
                 return redirect()->back()->withInput()
                     ->with('error', 'Ukuran foto melebihi batas maksimal 2 MB.');
             }
-            // Hapus foto lama
-            if ($fotoNama && file_exists(FCPATH . 'uploads/' . $fotoNama)) {
-                @unlink(FCPATH . 'uploads/' . $fotoNama);
-            }
             $fotoNama = $foto->getRandomName();
-            $foto->move(FCPATH . 'uploads', $fotoNama);
-        }
-
-        $newKode = trim($this->request->getPost('kode_barang') ?? '');
-        if ($newKode !== '' && $newKode !== $barang['kode_barang']) {
-            if ($this->barangModel->where('kode_barang', $newKode)->where('id !=', $id)->first()) {
-                return redirect()->back()->withInput()
-                    ->with('error', 'Gagal: Kode barang "' . esc($newKode) . '" sudah digunakan oleh barang lain.');
-            }
+            $fotoBaruDiunggah = true;
         }
 
         $updateData = [
             'kode_barang'       => $newKode !== '' ? $newKode : $barang['kode_barang'],
-            'nama_barang'       => $this->request->getPost('nama_barang') ?? $barang['nama_barang'],
+            'nama_barang'       => $namaBarangPost ?? $barang['nama_barang'],
             'kategori'          => $this->request->getPost('kategori') ?: $barang['kategori'],
             'id_kategori'       => $this->request->getPost('id_kategori') ?: null,
             'merk'              => $this->request->getPost('merk'),
@@ -851,8 +1124,8 @@ class Barang extends BaseController
         // Spesifikasi hanya diperbarui jika field-nya memang terkirim dari form.
         // Form lama (belum ada field spesifikasi) tidak mengirim field ini,
         // jadi spesifikasi yang sudah tersimpan tidak ikut terhapus/tertulis NULL.
-        if ($this->request->getPost('spesifikasi') !== null) {
-            $updateData['spesifikasi'] = trim((string) $this->request->getPost('spesifikasi')) ?: null;
+        if ($spesifikasiPost !== null) {
+            $updateData['spesifikasi'] = trim((string) $spesifikasiPost) ?: null;
         }
 
         $newStokAwal = $this->request->getPost('stok_awal');
@@ -887,7 +1160,19 @@ class Barang extends BaseController
             }
         }
 
-        $this->barangModel->update($id, $updateData);
+        $updated = $this->barangModel->update($id, $updateData);
+        if ($updated === false) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Gagal memperbarui data barang. Silakan coba lagi.');
+        }
+
+        if ($fotoBaruDiunggah) {
+            $foto->move(FCPATH . 'uploads', $fotoNama);
+            // Hapus foto lama setelah update DB berhasil dan foto baru dipindah
+            if ($fotoLama && $fotoLama !== $fotoNama && file_exists(FCPATH . 'uploads/' . $fotoLama)) {
+                @unlink(FCPATH . 'uploads/' . $fotoLama);
+            }
+        }
 
         return redirect()->to(base_url('barang/' . encode_id($id) . '/detail'))
             ->with('success', 'Data barang berhasil diperbarui!');
@@ -927,6 +1212,18 @@ class Barang extends BaseController
                 ->with('error', 'Barang tidak dapat dihapus karena masih ada ' . $aktifPinjam . ' peminjaman aktif.');
         }
 
+        // Cek dependensi: laporan kerusakan terbuka
+        $aktifLaporan = $db->table('pelaporan_rusak')
+            ->where('id_barang', $id)
+            ->where('status !=', 'dikembalikan')
+            ->countAllResults();
+        if ($aktifLaporan > 0) {
+            return redirect()->to(base_url('barang/' . encode_id($id) . '/detail'))
+                ->with('error', 'Barang tidak dapat dihapus karena masih memiliki ' . $aktifLaporan . ' laporan kerusakan yang belum selesai.');
+        }
+
+        $this->barangModel->delete($id);
+
         // Hapus file foto_barang jika ada
         if (!empty($barang['foto_barang'])) {
             $path = FCPATH . 'uploads/' . $barang['foto_barang'];
@@ -934,8 +1231,6 @@ class Barang extends BaseController
                 @unlink($path);
             }
         }
-
-        $this->barangModel->delete($id);
 
         return redirect()->to(base_url('dashboard'))
             ->with('success', 'Barang "' . $barang['nama_barang'] . '" berhasil dihapus dari inventaris.');
@@ -1014,6 +1309,14 @@ class Barang extends BaseController
      */
     public function cekKapasitasRuangan()
     {
+        if (! session()->get('logged_in')) {
+            return $this->response->setJSON(['error' => 'Unauthorized'])->setStatusCode(401);
+        }
+        $role = (string) session()->get('user_role');
+        if (! in_array($role, ['admin', 'koordinator_lab'], true)) {
+            return $this->response->setJSON(['error' => 'Forbidden'])->setStatusCode(403);
+        }
+
         $idRuangan = $this->request->getGet('id_ruangan');
         $idBarang  = $this->request->getGet('id_barang');
 

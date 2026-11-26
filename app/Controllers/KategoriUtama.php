@@ -17,6 +17,7 @@ class KategoriUtama extends BaseController
     public function index(): string|\CodeIgniter\HTTP\RedirectResponse
     {
         if ($redirect = $this->checkAuth()) return $redirect;
+        if ($redirect = deny_if_not('admin')) return $redirect;
 
         $kategoriList = $this->kategoriModel->getKategoriWithCount();
 
@@ -78,6 +79,8 @@ class KategoriUtama extends BaseController
         $oldName = $kategori['nama_kategori'];
         $newName = trim($nama);
 
+        $db->transStart();
+
         if ($oldName !== $newName) {
             $db->table('barang')->where('kategori', $oldName)->update(['kategori' => $newName]);
         }
@@ -86,6 +89,11 @@ class KategoriUtama extends BaseController
             'nama_kategori' => $newName,
             'keterangan'    => trim($this->request->getPost('keterangan')),
         ]);
+
+        $db->transComplete();
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
 
         return redirect()->to(base_url('kategori-utama'))->with('success', 'Data kategori berhasil diperbarui!');
     }

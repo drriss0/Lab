@@ -184,7 +184,7 @@
         </select>
     </div>
     <button onclick="doExport()" class="btn btn-primary" style="padding:8px 20px;font-size:13px;">
-        <i class="ri-printer-line"></i> Export
+        <i class="ri-printer-line"></i> Cetak
     </button>
     <button onclick="document.getElementById('exportPanel').style.display='none'" style="background:#F3F4F6;color:#6B7280;border:none;padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;">
         Tutup
@@ -235,7 +235,7 @@
             </a>
             <?php endforeach; ?>
             <button onclick="toggleExportPanel()" style="background:#FFF3EE;color:#F05A1A;border:1px solid #FCD9C5;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;">
-                <i class="ri-printer-line"></i> Export
+                <i class="ri-printer-line"></i> Cetak
             </button>
         </div>
     </div>
@@ -245,7 +245,7 @@
         <div style="text-align: center; margin-bottom: 24px; position: relative; border-bottom: 3px double #F05A1A; padding-bottom: 16px;">
             <img src="<?= base_url('assets/img/ftik-logo.png') ?>" alt="Logo" onerror="this.style.display='none'" style="position: absolute; left: 0; top: 0; height: 75px; width: auto;">
             <div style="padding-left: 80px;">
-                <div style="font-size: 18px; font-weight: 800; color: #F05A1A; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Fakultas Teknologi Informasi dan Komunikasi</div>
+                <div style="font-size: 17px; font-weight: 800; color: #F05A1A; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 4px;">Fakultas Teknologi Informasi dan Komunikasi</div>
                 <div style="font-size: 15px; font-weight: 700; color: #374151; margin-bottom: 6px;">UNIVERSITAS SEMARANG</div>
                 <div style="font-size: 11px; color: #4B5563; line-height: 1.4;">
                     Jl. Soekarno Hatta, Tlogosari, Pedurungan, Kota Semarang, Jawa Tengah 50196<br>

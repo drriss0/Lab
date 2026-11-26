@@ -103,6 +103,10 @@ class PelaporanRusak extends BaseController
                 ->with('error', 'Data laporan tidak ditemukan.');
         }
 
+        if (($laporan['status'] ?? '') === 'dikembalikan') {
+            return redirect()->back()->with('error', 'Laporan yang sudah dikembalikan tidak dapat diubah statusnya lagi.');
+        }
+
         $statusBaru = $this->request->getPost('status');
         $allowed    = ['sedang_diperbaiki', 'selesai', 'tidak_bisa_diperbaiki'];
         if (! in_array($statusBaru, $allowed)) {
@@ -138,9 +142,17 @@ class PelaporanRusak extends BaseController
                 ->with('error', 'Data laporan tidak ditemukan.');
         }
 
+        $db = \Config\Database::connect();
+        $db->transStart();
         $this->revertLaporanStok($laporan);
         $this->revertLaporanDistribusi($laporan);
         $this->pelaporanModel->delete($id);
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->to(base_url('pelaporan-rusak'))
+                ->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
 
         return redirect()->to(base_url('pelaporan-rusak'))
             ->with('success', 'Laporan berhasil dihapus.');
@@ -167,8 +179,16 @@ class PelaporanRusak extends BaseController
                 ->with('error', 'Hanya barang yang sudah selesai diperbaiki yang dapat dikembalikan ke ruangan.');
         }
 
+        $db = \Config\Database::connect();
+        $db->transStart();
         $this->prosesKembaliKeRuangan($laporan);
         $this->pelaporanModel->update($id, ['status' => 'dikembalikan']);
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->to(base_url('pelaporan-rusak'))
+                ->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
 
         return redirect()->to(base_url('pelaporan-rusak'))
             ->with('success', 'Barang berhasil dikembalikan ke ruangan dan siap digunakan.');
@@ -194,6 +214,8 @@ class PelaporanRusak extends BaseController
             return redirect()->back()->with('error', $exception->getMessage());
         }
 
+        $db = \Config\Database::connect();
+        $db->transStart();
         $berhasil = 0;
         $gagal    = 0;
 
@@ -228,6 +250,11 @@ class PelaporanRusak extends BaseController
                 $this->pelaporanModel->delete($id);
                 $berhasil++;
             }
+        }
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
         }
 
         $actionLabels = [
@@ -296,7 +323,9 @@ class PelaporanRusak extends BaseController
             'jumlah_rusak' => max(0, (int) $barang['jumlah_rusak'] - (int) $laporan['jumlah']),
         ];
 
-        if ($isPeminjaman) {
+        if (empty($laporan['id_distribusi'])) {
+            $updateData['stok_gudang'] = (int) $barang['stok_gudang'] + (int) $laporan['jumlah'];
+        } elseif ($isPeminjaman) {
             $updateData['stok_peminjaman'] = (int) ($barang['stok_peminjaman'] ?? 0) + (int) $laporan['jumlah'];
         } else {
             $updateData['jumlah_digunakan'] = (int) $barang['jumlah_digunakan'] + (int) $laporan['jumlah'];

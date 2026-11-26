@@ -179,6 +179,8 @@
 
         /* â”€â”€â”€ Global Print Styles untuk DataTables â”€â”€â”€ */
         @media print {
+            .mobile-header,
+            .sidebar-overlay,
             .dt-length-inline,
             .dt-bottom,
             .dataTables_wrapper .dataTables_info,

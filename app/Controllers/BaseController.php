@@ -80,12 +80,12 @@ abstract class BaseController extends Controller
      */
     protected function checkRoomAccess(int $idRuangan, string $redirectUrl = ''): ?\CodeIgniter\HTTP\RedirectResponse
     {
-        $role           = session()->get('user_role');
-        $idRuanganUser  = (int) session()->get('user_id_ruangan');
+        $role = (string) session()->get('user_role');
+        $rawAssigned = session()->get('user_id_ruangan');
+        $assignedRoomId = ($rawAssigned === null || $rawAssigned === '') ? null : (int) $rawAssigned;
 
-        if ($role === 'kepala_lab' && $idRuanganUser !== $idRuangan) {
-            $url = $redirectUrl ?: base_url('data-barang-ruangan');
-            return redirect()->to($url)
+        if (! \App\Security\InventoryPolicy::canAccessRoom($role, $assignedRoomId, (int) $idRuangan)) {
+            return redirect()->to($redirectUrl ?: base_url('data-barang-ruangan'))
                 ->with('error', 'Akses ditolak. Anda hanya dapat mengelola ruangan yang ditugaskan kepada Anda.');
         }
 

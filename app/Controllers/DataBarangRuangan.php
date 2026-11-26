@@ -168,19 +168,40 @@ class DataBarangRuangan extends BaseController
 
         $db = \Config\Database::connect();
 
-        $namaRuangan = trim($this->request->getPost('nama_ruangan'));
+        $namaRuangan = trim((string) $this->request->getPost('nama_ruangan'));
+
+        if ($namaRuangan === '') {
+            return redirect()->back()->withInput()->with('error', 'Nama ruangan wajib diisi.');
+        }
 
         // Cek agar nama ruangan tidak duplikat
         if ($db->table('ruangan')->where('nama_ruangan', $namaRuangan)->countAllResults() > 0) {
             return redirect()->back()->withInput()->with('error', 'Gagal: Nama ruangan atau kelas "' . $namaRuangan . '" sudah terdaftar! Harap gunakan nama lain.');
         }
 
+        $penanggungJawab = trim((string) $this->request->getPost('penanggung_jawab'));
+
+        if ($penanggungJawab === '') {
+            return redirect()->back()->withInput()->with('error', 'Dosen penanggung jawab wajib diisi.');
+        }
+
+        $kapasitasMeja  = (int) $this->request->getPost('kapasitas_meja');
+        $kapasitasKursi = (int) $this->request->getPost('kapasitas_kursi');
+
+        if ($kapasitasMeja <= 0) {
+            return redirect()->back()->withInput()->with('error', 'Kapasitas meja wajib diisi (minimal 1).');
+        }
+
+        if ($kapasitasKursi <= 0) {
+            return redirect()->back()->withInput()->with('error', 'Kapasitas kursi wajib diisi (minimal 1).');
+        }
+
         $data = [
             'nama_ruangan'     => $namaRuangan,
-            'penanggung_jawab' => $this->request->getPost('penanggung_jawab'),
+            'penanggung_jawab' => $penanggungJawab,
             'status_ruangan'   => $this->request->getPost('status_ruangan') ?: 'Bisa Digunakan',
-            'kapasitas_meja'   => (int) $this->request->getPost('kapasitas_meja'),
-            'kapasitas_kursi'  => (int) $this->request->getPost('kapasitas_kursi'),
+            'kapasitas_meja'   => $kapasitasMeja,
+            'kapasitas_kursi'  => $kapasitasKursi,
         ];
 
         $foto = $this->request->getFile('foto_ruangan');
@@ -220,15 +241,36 @@ class DataBarangRuangan extends BaseController
 
         $db = \Config\Database::connect();
 
-        $namaRuangan = trim($this->request->getPost('nama_ruangan'));
+        $namaRuangan = trim((string) $this->request->getPost('nama_ruangan'));
+
+        if ($namaRuangan === '') {
+            return redirect()->back()->withInput()->with('error', 'Nama ruangan wajib diisi.');
+        }
 
         // Cek agar nama ruangan tidak duplikat (kecuali ruangan ini sendiri)
         if ($db->table('ruangan')->where('nama_ruangan', $namaRuangan)->where('id !=', $id)->countAllResults() > 0) {
             return redirect()->back()->withInput()->with('error', 'Gagal: Nama ruangan atau kelas "' . $namaRuangan . '" sudah terdaftar! Harap gunakan nama lain.');
         }
 
+        $ruanganLama = $db->table('ruangan')->where('id', $id)->get()->getRowArray();
+        $fotoLama    = $ruanganLama['foto_ruangan'] ?? null;
+
+        $penanggungJawab = trim((string) $this->request->getPost('penanggung_jawab'));
+
+        if ($penanggungJawab === '') {
+            return redirect()->back()->withInput()->with('error', 'Dosen penanggung jawab wajib diisi.');
+        }
+
         $kapasitasMejaBaru = (int) $this->request->getPost('kapasitas_meja');
         $kapasitasKursiBaru = (int) $this->request->getPost('kapasitas_kursi');
+
+        if ($kapasitasMejaBaru <= 0) {
+            return redirect()->back()->withInput()->with('error', 'Kapasitas meja wajib diisi (minimal 1).');
+        }
+
+        if ($kapasitasKursiBaru <= 0) {
+            return redirect()->back()->withInput()->with('error', 'Kapasitas kursi wajib diisi (minimal 1).');
+        }
 
         // Hitung meja yang sedang digunakan
         $jumlahMejaDigunakan = $db->table('distribusi d')
@@ -258,12 +300,13 @@ class DataBarangRuangan extends BaseController
 
         $data = [
             'nama_ruangan'     => $namaRuangan,
-            'penanggung_jawab' => $this->request->getPost('penanggung_jawab'),
+            'penanggung_jawab' => $penanggungJawab,
             'status_ruangan'   => $this->request->getPost('status_ruangan') ?: 'Bisa Digunakan',
             'kapasitas_meja'   => $kapasitasMejaBaru,
             'kapasitas_kursi'  => $kapasitasKursiBaru,
         ];
 
+        $newName = null;
         $foto = $this->request->getFile('foto_ruangan');
         if ($foto && $foto->isValid() && ! $foto->hasMoved()) {
             // Validasi MIME type & ukuran server-side
@@ -283,7 +326,14 @@ class DataBarangRuangan extends BaseController
             $data['foto_ruangan'] = $newName;
         }
 
-        $db->table('ruangan')->where('id', $id)->update($data);
+        $updated = $db->table('ruangan')->where('id', $id)->update($data);
+
+        if ($updated && $newName !== null && ! empty($fotoLama) && $fotoLama !== $newName) {
+            $pathLama = FCPATH . 'uploads/ruangan/' . $fotoLama;
+            if (is_file($pathLama)) {
+                @unlink($pathLama);
+            }
+        }
 
         return redirect()->to(base_url('data-barang-ruangan'))
             ->with('success', 'Data ruangan berhasil diperbarui.');
@@ -312,16 +362,38 @@ class DataBarangRuangan extends BaseController
                 ->with('error', "Ruangan tidak dapat dihapus karena masih memiliki {$jumlahAktif} unit barang aktif. Pindahkan atau tarik barang terlebih dahulu.");
         }
 
-        // Ambil data ruangan untuk menghapus fotonya
+        // Cek apakah masih ada laporan kerusakan yang belum selesai di ruangan ini
+        $jumlahLaporan = $db->table('pelaporan_rusak')
+            ->where('id_ruangan', $id)
+            ->where('status !=', 'dikembalikan')
+            ->countAllResults();
+
+        if ($jumlahLaporan > 0) {
+            return redirect()->to(base_url('data-barang-ruangan'))
+                ->with('error', 'Ruangan tidak dapat dihapus karena masih memiliki laporan kerusakan yang belum selesai.');
+        }
+
+        // Cek apakah masih ada pengguna yang terikat ke ruangan ini
+        $jumlahUsers = $db->table('users')
+            ->where('id_ruangan', $id)
+            ->countAllResults();
+
+        if ($jumlahUsers > 0) {
+            return redirect()->to(base_url('data-barang-ruangan'))
+                ->with('error', 'Ruangan tidak dapat dihapus karena masih ada pengguna yang terikat ke ruangan ini.');
+        }
+
+        // Ambil data ruangan untuk menghapus fotonya setelah delete berhasil
         $ruangan = $db->table('ruangan')->where('id', $id)->get()->getRowArray();
+
+        $db->table('ruangan')->where('id', $id)->delete();
+
         if ($ruangan && !empty($ruangan['foto_ruangan'])) {
             $path = FCPATH . 'uploads/ruangan/' . $ruangan['foto_ruangan'];
             if (file_exists($path)) {
                 @unlink($path);
             }
         }
-
-        $db->table('ruangan')->where('id', $id)->delete();
 
         return redirect()->to(base_url('data-barang-ruangan'))
             ->with('success', 'Data ruangan berhasil dihapus.');
@@ -342,9 +414,15 @@ class DataBarangRuangan extends BaseController
         $id_ruangan = $this->request->getPost('id_ruangan');
         $id_barang  = $this->request->getPost('id_barang');
         $jumlah     = (int)($this->request->getPost('jumlah') ?: 1);
+        if ($jumlah <= 0) {
+            return redirect()->back()->with('error', 'Jumlah harus lebih dari 0.');
+        }
         $kondisi    = $this->request->getPost('kondisi') ?: 'Baik';
 
         $ruangan = $db->table('ruangan')->where('id', $id_ruangan)->get()->getRowArray();
+        if (! $ruangan) {
+            return redirect()->back()->with('error', 'Ruangan tidak ditemukan.');
+        }
         $penanggung = $ruangan['penanggung_jawab'] ?? null;
 
         if (! $id_barang) {
@@ -477,10 +555,27 @@ class DataBarangRuangan extends BaseController
             return redirect()->back()->with('error', 'Data distribusi tidak ditemukan.');
         }
 
+        if (($dist['status'] ?? '') !== 'digunakan') {
+            return redirect()->back()->with('error', 'Unit ini sudah tidak berstatus digunakan sehingga tidak dapat dialokasi ulang.');
+        }
+
+        if (($dist['tujuan_distribusi'] ?? '') === 'peminjaman') {
+            return redirect()->back()->with('error', 'Unit pool peminjaman tidak dapat dialokasi ulang dari sini.');
+        }
+
         $idRuanganBaru  = $this->request->getPost('id_ruangan_tujuan');
         $ruangan = $db->table('ruangan')->where('id', $idRuanganBaru)->get()->getRowArray();
         if (! $ruangan) {
             return redirect()->back()->with('error', 'Ruangan tujuan tidak valid.');
+        }
+
+        if ((int) $idRuanganBaru === (int) ($dist['id_ruangan'] ?? 0)) {
+            return redirect()->back()->with('error', 'Ruangan tujuan sama dengan ruangan asal.');
+        }
+
+        $keterangan = $this->request->getPost('keterangan');
+        if (!is_valid_keterangan($keterangan)) {
+            return redirect()->back()->withInput()->with('error', 'Keterangan tidak valid. Jika diisi, wajib mengandung minimal 3 karakter alfabet.');
         }
 
         // Validasi Kapasitas Ruangan untuk Meja & Kursi
@@ -509,6 +604,7 @@ class DataBarangRuangan extends BaseController
         $penanggungBaru = $ruangan['penanggung_jawab'] ?? $dist['penanggung_jawab'];
         $tanggal        = date('Y-m-d');
 
+        $db->transStart();
         // Clear alokasi_ke_ruangan di record SEBELUMNYA yang menunjuk ke ruangan sumber ini
         // (saat R2→R3: bersihkan info "R1→R2" agar hanya R2→R3 yang tersimpan)
         $db->table('distribusi')
@@ -567,11 +663,6 @@ class DataBarangRuangan extends BaseController
             $newNoUnit = $maxUnitTujuan + 1;
         }
 
-        $keterangan = $this->request->getPost('keterangan');
-        if (!is_valid_keterangan($keterangan)) {
-            return redirect()->back()->withInput()->with('error', 'Keterangan tidak valid. Jika diisi, wajib mengandung minimal 3 karakter alfabet.');
-        }
-
         $this->distribusiModel->insert([
             'id_barang'        => $dist['id_barang'],
             'no_unit'          => $newNoUnit,
@@ -584,6 +675,11 @@ class DataBarangRuangan extends BaseController
             'keterangan'       => $keterangan,
             'id_asal_distribusi' => $idDistribusi,
         ]);
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
+        }
 
         return redirect()->back()
             ->with('success', 'Barang berhasil dialokasikan ke ruangan lain!');
@@ -610,10 +706,20 @@ class DataBarangRuangan extends BaseController
         // Cegah kepala_lab lapor rusak barang di ruangan yang bukan miliknya (IDOR prevention)
         if ($redirect = $this->checkRoomAccess((int) $dist['id_ruangan'])) return $redirect;
 
+        if (($dist['status'] ?? '') !== 'digunakan') {
+            return redirect()->back()->with('error', 'Unit ini sudah tidak berstatus digunakan sehingga tidak dapat dilaporkan rusak.');
+        }
+
         $jumlah    = (int)$dist['jumlah'];
         $idBarang  = $dist['id_barang'];
         $idRuangan = $dist['id_ruangan'];
         $barang    = $this->barangModel->find($idBarang);
+
+        if (($dist['tujuan_distribusi'] ?? '') === 'peminjaman') {
+            if ((int)($barang['stok_peminjaman'] ?? 0) < $jumlah) {
+                return redirect()->back()->with('error', 'Stok peminjaman tidak mencukupi untuk melaporkan unit ini.');
+            }
+        }
 
         $keterangan = $this->request->getPost('keterangan');
         if (!is_valid_keterangan($keterangan)) {
@@ -695,7 +801,7 @@ class DataBarangRuangan extends BaseController
             }
 
             $dist = $db->table('distribusi')->where('id', $idDistribusi)->get()->getRowArray();
-            if (! $dist) {
+            if (! $dist || ($dist['status'] ?? '') !== 'digunakan') {
                 continue;
             }
 
@@ -777,17 +883,23 @@ class DataBarangRuangan extends BaseController
             return redirect()->back()->with('error', $exception->getMessage());
         }
 
+        $db = \Config\Database::connect();
+        $db->transStart();
         $berhasil = 0;
         foreach ($ids as $hashDistribusi) {
             $idDistribusi = $this->decodeId((string) $hashDistribusi);
             if (! $idDistribusi) continue;
             $dist = $this->distribusiModel->find($idDistribusi);
-            if (!$dist) continue;
+            if (! $dist || ($dist['status'] ?? '') !== 'digunakan') continue;
 
             $idBarang = $dist['id_barang'];
             $jumlah   = (int)$dist['jumlah'];
             $barang   = $this->barangModel->find($idBarang);
             $tujuan   = $dist['tujuan_distribusi'] ?? 'ruangan';
+
+            if ($tujuan === 'peminjaman') {
+                if ((int)($barang['stok_peminjaman'] ?? 0) < $jumlah) continue;
+            }
 
             $this->distribusiModel->tarikBarang($idDistribusi);
 
@@ -803,6 +915,11 @@ class DataBarangRuangan extends BaseController
                 ]);
             }
             $berhasil++;
+        }
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
         }
 
         return redirect()->back()->with('success', "$berhasil unit barang berhasil ditarik kembali ke gudang!");
@@ -851,6 +968,9 @@ class DataBarangRuangan extends BaseController
             
             $dist = $db->table('distribusi')->where('id', $idDistribusi)->get()->getRowArray();
             if (! $dist) continue;
+            if (($dist['status'] ?? '') !== 'digunakan') continue;
+            if (($dist['tujuan_distribusi'] ?? '') === 'peminjaman') continue;
+            if ((int) ($dist['id_ruangan'] ?? 0) === (int) $idRuanganBaru) continue;
             
             $validDistList[] = [
                 'id_distribusi' => $idDistribusi,
@@ -884,6 +1004,7 @@ class DataBarangRuangan extends BaseController
             }
         }
 
+        $db->transStart();
         $berhasil = 0;
         foreach ($validDistList as $item) {
             $idDistribusi = $item['id_distribusi'];
@@ -959,6 +1080,11 @@ class DataBarangRuangan extends BaseController
                 'id_asal_distribusi' => $idDistribusi,
             ]);
             $berhasil++;
+        }
+        $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->back()->with('error', 'Gagal memproses data. Silakan coba lagi.');
         }
 
         return redirect()->back()

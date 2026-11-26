@@ -138,7 +138,7 @@
     table.layout-print > tbody { display: table-row-group !important; }
     table.layout-print > thead > tr > td { border: none !important; padding: 0 !important; height: 1.5cm; background: transparent !important; }
     table.layout-print > tfoot > tr > td { border: none !important; padding: 0 !important; height: 1.5cm; background: transparent !important; }
-    table.layout-print > tbody > tr > td { border: none !important; padding: 0 1.5cm !important; background: transparent !important; }
+    table.layout-print > tbody > tr > td { border: none !important; padding: 0 1cm !important; background: transparent !important; }
     
     .print-spacer { display: none !important; }
     
@@ -224,7 +224,7 @@ table.layout-print > tbody, table.layout-print > tbody > tr, table.layout-print 
     <div style="text-align: center; margin-bottom: 24px; position: relative; border-bottom: 3px double #F05A1A; padding-bottom: 16px;">
         <img src="<?= base_url('assets/img/ftik-logo.png') ?>" alt="Logo" onerror="this.style.display='none'" style="position: absolute; left: 0; top: 0; height: 75px; width: auto;">
         <div style="padding-left: 80px;">
-            <div style="font-size: 18px; font-weight: 800; color: #F05A1A; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Fakultas Teknologi Informasi dan Komunikasi</div>
+            <div style="font-size: 17px; font-weight: 800; color: #F05A1A; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 4px;">Fakultas Teknologi Informasi dan Komunikasi</div>
             <div style="font-size: 15px; font-weight: 700; color: #374151; margin-bottom: 6px;">UNIVERSITAS SEMARANG</div>
             <div style="font-size: 11px; color: #4B5563; line-height: 1.4;">
                 Jl. Soekarno Hatta, Tlogosari, Pedurungan, Kota Semarang, Jawa Tengah 50196<br>
@@ -251,7 +251,6 @@ table.layout-print > tbody, table.layout-print > tbody > tr, table.layout-print 
 
 <!-- Table -->
 <div class="table-section">
-    <form method="GET" action="<?= base_url('barang/' . encode_id($b['id']) . '/distribusi') ?>" id="formFilterDistribusi" style="margin: 0;">
     <form method="GET" action="<?= base_url('barang/' . encode_id($b['id']) . '/distribusi') ?>" id="formFilterDistribusi" style="margin: 0;">
         <div class="table-toolbar" style="padding: 20px 24px; border-bottom: 1px solid #F3F4F6; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
             <div class="table-toolbar-left" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
@@ -299,7 +298,7 @@ table.layout-print > tbody, table.layout-print > tbody > tr, table.layout-print 
                 <button onclick="window.print()" type="button" id="btnExportDistribusi"
                         style="background:#FFF3EE;color:#F05A1A;border:1px solid #FCD9C5;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.2s;"
                         onmouseover="this.style.background='#FFD5C2';" onmouseout="this.style.background='#FFF3EE';">
-                    <i class="ri-printer-line"></i> Export
+                    <i class="ri-printer-line"></i> Cetak
                 </button>
             </div>
         </div>

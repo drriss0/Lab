@@ -75,6 +75,7 @@ $routes->get('/barang/(:segment)/peminjaman',            'Barang::peminjaman/$1'
 $routes->post('/barang/(:segment)/peminjaman/simpan',    'Barang::simpanPeminjaman/$1');
 $routes->post('/barang/peminjaman/(:segment)/kembali',   'Barang::kembalikanPeminjaman/$1');
 $routes->post('/barang/peminjaman/(:segment)/hapus',     'Barang::hapusPeminjaman/$1');
+$routes->post('/barang/peminjaman/(:segment)/edit',      'Barang::editPeminjaman/$1');
 
 // Pelaporan Rusak per barang
 $routes->get('/barang/(:segment)/pelaporan',             'Barang::pelaporan/$1');

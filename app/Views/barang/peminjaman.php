@@ -69,7 +69,7 @@
                 <i class="ri-equalizer-line"></i> Filter
             </button>
             <button onclick="window.print()" id="btnExportPeminjaman" style="background:#FFF3EE;color:#F05A1A;border:1px solid #FCD9C5;padding:10px 20px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.2s;" onmouseover="this.style.background='#FFD5C2';" onmouseout="this.style.background='#FFF3EE';">
-                <i class="ri-printer-line" style="font-size: 16px;"></i> Export
+                <i class="ri-printer-line" style="font-size: 16px;"></i> Cetak
             </button>
         </div>
     </div>
@@ -118,7 +118,7 @@
                         <td style="text-align:center;">
                             <div style="display:flex;gap:6px;justify-content:center;">
                                 <a href="#"
-                                   onclick="isiEditPeminjaman(<?= htmlspecialchars(json_encode($p)) ?>)"
+                                   onclick="isiEditPeminjaman(<?= htmlspecialchars(json_encode($p)) ?>, '<?= encode_id((int) $p['id']) ?>')"
                                    style="background: #3B82F6; color: white; width: 32px; height: 32px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border: none; cursor: pointer;"
                                    title="Edit">
                                     <i class="ri-pencil-fill" style="font-size: 16px;"></i>
@@ -184,10 +184,10 @@
                     <div class="form-group">
                         <label class="form-label">Jumlah Barang</label>
                         <input type="number" class="form-control" name="jumlah" min="1"
-                               max="<?= (int)$b['stok_gudang'] ?>" required
+                               max="<?= (int)($b['stok_peminjaman'] ?? 0) ?>" required
                                placeholder="0" />
                         <div style="font-size: 11px; color: var(--primary); margin-top: 4px; font-weight: 500;">
-                            *Stok tersedia: <?= (int)$b['stok_gudang'] ?> Pcs
+                            *Stok tersedia: <?= (int)($b['stok_peminjaman'] ?? 0) ?> Pcs
                         </div>
                     </div>
                 </div>
@@ -241,16 +241,14 @@
                         <select class="form-control" name="status" id="edit_status" required style="appearance: none; background: url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%236B7280\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'6 9 12 15 18 9\'></polyline></svg>') no-repeat right 12px center; background-color: #fff;">
                             <option value="dipinjam">Dipinjam</option>
                             <option value="terlambat">Terlambat</option>
-                            <option value="selesai">Selesai</option>
-                            <option value="menunggu">Menunggu</option>
-                            <option value="ditolak">Ditolak</option>
+                            <option value="kembali">Kembali</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Jumlah Barang</label>
                         <input type="number" class="form-control" name="jumlah" id="edit_jumlah" min="1" required />
                         <div style="font-size: 11px; color: var(--primary); margin-top: 4px; font-weight: 500;">
-                            *Stok tersedia: <?= (int)$b['stok_gudang'] ?> Pcs
+                            *Stok tersedia: <?= (int)($b['stok_peminjaman'] ?? 0) ?> Pcs
                         </div>
                     </div>
                 </div>
@@ -351,8 +349,8 @@ document.getElementById('cariPeminjaman').addEventListener('input', function() {
     });
 });
 
-function isiEditPeminjaman(data) {
-    document.getElementById('formEditPeminjaman').action = '<?= base_url('barang/peminjaman') ?>/' + data.id + '/edit';
+function isiEditPeminjaman(data, hashId) {
+    document.getElementById('formEditPeminjaman').action = '<?= base_url('barang/peminjaman') ?>/' + hashId + '/edit';
     document.getElementById('edit_nama_peminjam').value = data.nama_peminjam;
     document.getElementById('edit_nim_nik').value = data.nim_nik || '';
     document.getElementById('edit_status').value = data.status || 'dipinjam';

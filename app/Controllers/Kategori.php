@@ -17,6 +17,7 @@ class Kategori extends BaseController
     public function index(): string|\CodeIgniter\HTTP\RedirectResponse
     {
         if ($redirect = $this->checkAuth()) return $redirect;
+        if ($redirect = deny_if_not('admin')) return $redirect;
 
         $kategoriList = $this->kategoriModel->getKategoriWithCount();
 

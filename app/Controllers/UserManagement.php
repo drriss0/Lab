@@ -45,10 +45,24 @@ class UserManagement extends BaseController
         if ($redirect = $this->checkAuth()) return $redirect;
         if ($redirect = deny_if_not('admin')) return $redirect;
 
-        $username = $this->request->getPost('username');
-        $email    = $this->request->getPost('email');
+        $nama     = trim((string) $this->request->getPost('nama'));
+        $username = trim((string) $this->request->getPost('username'));
+        $email    = trim((string) $this->request->getPost('email'));
         $password = $this->request->getPost('password');
         $role     = $this->request->getPost('role');
+
+        if ($nama === '') {
+            return redirect()->to(base_url('users'))->with('error', 'Nama wajib diisi.');
+        }
+        if ($username === '') {
+            return redirect()->to(base_url('users'))->with('error', 'Username wajib diisi.');
+        }
+        if ($email === '') {
+            return redirect()->to(base_url('users'))->with('error', 'Email wajib diisi.');
+        }
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->to(base_url('users'))->with('error', 'Format email tidak valid.');
+        }
 
         // Validasi role: hanya nilai enum yang diizinkan
         $validRoles = ['admin', 'staff', 'kepala_lab', 'dekan', 'tu', 'koordinator_lab'];
@@ -80,7 +94,7 @@ class UserManagement extends BaseController
         }
 
         $this->userModel->insert([
-            'nama'       => $this->request->getPost('nama'),
+            'nama'       => $nama,
             'username'   => $username,
             'email'      => $email,
             'password'   => password_hash($password, PASSWORD_BCRYPT),
@@ -105,9 +119,23 @@ class UserManagement extends BaseController
             return redirect()->to(base_url('users'))->with('error', 'User tidak ditemukan.');
         }
 
-        $username = trim($this->request->getPost('username'));
-        $email    = trim($this->request->getPost('email'));
+        $nama     = trim((string) $this->request->getPost('nama'));
+        $username = trim((string) $this->request->getPost('username'));
+        $email    = trim((string) $this->request->getPost('email'));
         $role     = $this->request->getPost('role');
+
+        if ($nama === '') {
+            return redirect()->to(base_url('users'))->with('error', 'Nama wajib diisi.');
+        }
+        if ($username === '') {
+            return redirect()->to(base_url('users'))->with('error', 'Username wajib diisi.');
+        }
+        if ($email === '') {
+            return redirect()->to(base_url('users'))->with('error', 'Email wajib diisi.');
+        }
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->to(base_url('users'))->with('error', 'Format email tidak valid.');
+        }
 
         // Validasi role: hanya nilai enum yang diizinkan
         $validRoles = ['admin', 'staff', 'kepala_lab', 'dekan', 'tu', 'koordinator_lab'];
@@ -127,7 +155,7 @@ class UserManagement extends BaseController
         }
 
         $data = [
-            'nama'       => trim($this->request->getPost('nama')),
+            'nama'       => $nama,
             'username'   => $username,
             'email'      => $email,
             'role'       => $role,
