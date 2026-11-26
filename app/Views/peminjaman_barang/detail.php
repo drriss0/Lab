@@ -320,12 +320,12 @@ foreach ($barang_list as $b) {
                                 <?php if (can('admin', 'koordinator_lab')): ?>
                                 <!-- Lapor Rusak -->
                                 <button type="button" class="aksi-btn" style="background:#EF4444;color:white;"
-                                    onclick="openModalLaporRusak(<?= $b['id_distribusi'] ?>, '<?= addslashes(htmlspecialchars($b['nama_barang'], ENT_COMPAT)) ?>', <?= (int)$unitNo ?>)"
+                                    onclick="openModalLaporRusak('<?= encode_id($b['id_distribusi']) ?>', '<?= addslashes(htmlspecialchars($b['nama_barang'], ENT_COMPAT)) ?>', <?= (int)$unitNo ?>)"
                                     title="Laporkan Rusak">
                                     <i class="ri-alarm-warning-line"></i>
                                 </button>
                                 <!-- Tarik ke Gudang -->
-                                <form method="post" action="<?= base_url('barang/distribusi/' . $b['id_distribusi'] . '/tarik') ?>" style="display:inline;"
+                                <form method="post" action="<?= base_url('barang/distribusi/' . encode_id($b['id_distribusi']) . '/tarik') ?>" style="display:inline;"
                                     onsubmit="return confirm('Tarik 1 unit <?= addslashes(htmlspecialchars($b['nama_barang'], ENT_COMPAT)) ?> #<?= $unitNo ?> ke gudang?')">
                                     <?= csrf_field() ?>
                                     <button type="submit" class="aksi-btn" style="background:#F05A1A;color:white;" title="Tarik ke Gudang">
