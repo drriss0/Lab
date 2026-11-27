@@ -15,8 +15,8 @@
         <div class="table-toolbar-left">
             <span class="table-title">Daftar Jurusan</span>
         </div>
-        <div style="display:flex;gap:12px;align-items:center;">
-            <div style="background:#FFFFFF;border:1px solid #D1D5DB;border-radius:8px;padding:8px 14px;display:flex;align-items:center;gap:8px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.02);transition:0.2s;">
+        <div class="toolbar-search-row" style="display:flex;gap:12px;align-items:center;">
+            <div class="toolbar-search-box" style="background:#FFFFFF;border:1px solid #D1D5DB;border-radius:8px;padding:8px 14px;display:flex;align-items:center;gap:8px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.02);transition:0.2s;">
                 <i class="ri-search-line" style="color:#6B7280;font-size:16px;"></i>
                 <input type="text" id="cariJurusan" placeholder="Cari jurusan..." 
                        style="border:none;background:transparent;outline:none;font-size:13px;width:200px;color:#374151;">

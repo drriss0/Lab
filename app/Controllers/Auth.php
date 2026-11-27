@@ -78,6 +78,7 @@ class Auth extends BaseController
             'user_username'    => $user['username'] ?? $user['email'],
             'user_id_ruangan'  => $user['id_ruangan'] ?? null,
             'auth_fingerprint' => SessionIdentity::fingerprint($user),
+            'last_activity'    => time(),
         ]);
 
         $landing = match ($user['role']) {

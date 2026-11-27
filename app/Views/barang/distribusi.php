@@ -181,8 +181,8 @@ table.layout-print > tbody, table.layout-print > tbody > tr, table.layout-print 
 <!-- Info Card & Action Section -->
 <div id="info-cards" style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;">
     <!-- White Card (Info) -->
-    <div style="flex: 1; min-width: 320px; height: 140px; background: #FFFFFF; border-radius: 12px; padding: 0 24px 0 240px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--gray-200); box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-        <img src="<?= base_url('image/header.png') ?>" alt="Header" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
+    <div class="hero-info-card" style="flex: 1; min-width: 320px; height: 140px; background: #FFFFFF; border-radius: 12px; padding: 0 24px 0 240px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--gray-200); box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+        <img class="hero-side-img" src="<?= base_url('image/header.png') ?>" alt="Header" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
         <div style="flex: 1; padding-right: 20px; z-index: 1;">
             <div style="font-size:16px;font-weight:700;color:var(--gray-800);">Distribusi Barang</div>
             <div style="font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 4px;"><?= esc($b['nama_barang']) ?></div>
@@ -194,7 +194,7 @@ table.layout-print > tbody, table.layout-print > tbody > tr, table.layout-print 
                 Alokasikan barang dari gudang untuk penggunaan<br>operasional di lingkungan FTIK.
             </p>
         </div>
-        <div style="background: #FCECE4; border: 1px solid #F3C4AD; border-radius: 8px; padding: 16px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 140px;">
+        <div class="hero-stat-box" style="background: #FCECE4; border: 1px solid #F3C4AD; border-radius: 8px; padding: 16px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 140px;">
             <div style="font-size: 32px; font-weight: 800; color: var(--primary); line-height: 1;"><?= $total_digunakan ?></div>
             <div style="font-size: 11px; color: var(--primary); margin-top: 8px; font-weight: 500;">Barang Digunakan</div>
         </div>
@@ -202,7 +202,7 @@ table.layout-print > tbody, table.layout-print > tbody > tr, table.layout-print 
 
     <?php if (can('admin')): ?>
     <!-- Blue Card (Action) -->
-    <div style="width: 260px; background: #407BFF; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 12px rgba(64, 123, 255, 0.25);">
+    <div class="hero-blue-card" style="width: 260px; background: #407BFF; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 12px rgba(64, 123, 255, 0.25);">
         <i class="ri-folder-add-fill" style="position: absolute; top: 10px; right: -10px; font-size: 80px; color: rgba(255,255,255,0.15); transform: rotate(-10deg);"></i>
         <div style="color: white; font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 14px; z-index: 1;">
             Pendataan<br/>Distribusi Barang
@@ -305,7 +305,7 @@ table.layout-print > tbody, table.layout-print > tbody > tr, table.layout-print 
 
         <!-- Filter Panel -->
         <div id="filterPanel" style="display:<?= $filterAktif ? 'block' : 'none' ?>; border-bottom: 1px solid #E5E7EB; background: #F9FAFB;" class="print-hide">
-            <div style="padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+            <div class="distribusi-filter-grid" style="padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
                 
                 <!-- Status Distribusi -->
                 <div>

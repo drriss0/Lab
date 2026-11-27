@@ -532,7 +532,7 @@ foreach ($barang_list as $b) {
                                         </div>
                                     </div>
                                     
-                                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding-top:16px;border-top:1px dashed #E5E7EB;">
+                                    <div class="modal-meta-grid-3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding-top:16px;border-top:1px dashed #E5E7EB;">
                                         <div>
                                             <div style="font-size:11px;color:#6B7280;display:flex;align-items:center;gap:4px;margin-bottom:4px;"><i class="ri-git-merge-line"></i> Kategori</div>
                                             <div style="font-size:14px;font-weight:600;color:#374151;text-transform:capitalize;"><?= esc($b['kategori'] ?? '—') ?></div>

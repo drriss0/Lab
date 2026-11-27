@@ -50,7 +50,7 @@
 <?= $this->section('content') ?>
 
 <!-- Hero -->
-<div style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
+<div class="kelola-hero-row" style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
     <div style="flex:1;min-width:280px;background:white;border-radius:16px;padding:24px 30px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);">
         <div style="z-index:1;">
             <h1 style="font-size:22px;font-weight:800;color:#374151;margin-bottom:6px;">
@@ -65,7 +65,7 @@
 </div>
 
 <!-- List Menu -->
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;">
+<div class="kelola-menu-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;">
 
     <!-- Kelola User -->
     <a href="<?= base_url('users') ?>" style="background:white;border-radius:16px;padding:28px 24px;border:1px solid #E5E7EB;box-shadow:0 1px 3px rgba(0,0,0,.04);display:flex;align-items:center;gap:20px;text-decoration:none;color:inherit;transition:.2s;" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.08)';this.style.borderColor='#BFDBFE';this.style.transform='translateY(-2px)';" onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,.04)';this.style.borderColor='#E5E7EB';this.style.transform='none';">

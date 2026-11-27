@@ -5,14 +5,14 @@
 <div class="helpdesk-container" style="max-width: 1000px; margin: 0 auto;">
 
   <!-- Hero Section -->
-  <div class="helpdesk-header" style="background: white; border-radius: 16px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; border: 1px solid #E5E7EB; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); position: relative; overflow: hidden; height: 140px;">
-      <img src="<?= base_url('image/header.png') ?>" alt="Avatar" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
-      <div style="z-index: 1; margin-left: 200px; padding: 20px 0;">
+  <div class="helpdesk-header page-hero-banner" style="background: white; border-radius: 16px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; border: 1px solid #E5E7EB; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); position: relative; overflow: hidden; height: 140px;">
+      <img class="hero-side-img" src="<?= base_url('image/header.png') ?>" alt="Avatar" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
+      <div class="page-hero-text" style="z-index: 1; margin-left: 200px; padding: 20px 0;">
           <h1 style="font-size: 24px; font-weight: 800; color: #374151; margin-bottom: 8px;">Pusat Bantuan & FAQ</h1>
           <p style="font-size: 14px; color: #6B7280; max-width: 400px; line-height: 1.6;">Temukan jawaban dari pertanyaan yang sering diajukan, atau unduh panduan lengkap untuk menggunakan sistem dengan optimal.</p>
       </div>
      <div style="flex-shrink: 0; position: absolute; right: 0; bottom: 0;">
-         <img src="<?= base_url('assets/img/faq-illustration.png') ?>" alt="FAQ Illustration" style="height: 140px; object-fit: contain;" onerror="this.style.display='none'" />
+         <img class="hero-side-img" src="<?= base_url('assets/img/faq-illustration.png') ?>" alt="FAQ Illustration" style="height: 140px; object-fit: contain;" onerror="this.style.display='none'" />
      </div>
   </div>
 

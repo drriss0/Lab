@@ -1691,4 +1691,313 @@ textarea.form-control {
     color: #16A34A !important;
 }
 
+/* ============================================================
+   RESPONSIVE REFINEMENT (2026-11-27) — penajaman tampilan HP
+   Sengaja ditaruh paling akhir file agar menang cascade atas
+   aturan mobile lama, tanpa mengubah aturan yang sudah ada.
+   ============================================================ */
+@media (max-width: 768px) {
+    /* Cegah auto-zoom iOS saat fokus ke kolom isian (font <16px memicunya) */
+    .form-control,
+    textarea.form-control,
+    select.form-control,
+    .search-box input,
+    .dt-length-inline select {
+        font-size: 16px;
+    }
 
+    /* Tabel lebih ringkas di HP: lebih banyak kolom terlihat sebelum perlu scroll */
+    table.data-table {
+        min-width: 540px;
+        font-size: 12px;
+    }
+    .data-table th {
+        padding: 10px 10px;
+        font-size: 12px;
+    }
+    .data-table td {
+        padding: 10px 10px;
+        font-size: 12px;
+    }
+    /* Tombol aksi di tabel jadi target sentuh yang layak */
+    .data-table .aksi-btn {
+        min-width: 34px;
+        min-height: 34px;
+    }
+    /* Pagination DataTables lebih gampang disentuh */
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        padding: 6px 12px !important;
+        min-width: 36px;
+    }
+
+    /* Modal memanfaatkan lebar layar kecil */
+    .modal-box { width: 94%; }
+    .modal-header { padding: 16px 16px 12px; }
+    .modal-body { padding: 16px; }
+    .modal-footer { padding: 12px 16px 16px; }
+}
+
+@media (max-width: 480px) {
+    /* HP kecil: kartu statistik lebih ramping */
+    #section-stats { gap: 8px !important; }
+    #section-stats > div { padding: 12px !important; }
+    .stats-row { gap: 8px; }
+
+    /* Judul halaman tidak mendominasi layar kecil */
+    .page-content h1 { font-size: 20px; }
+}
+
+/* ============================================================
+   RESPONSIVE REFINEMENT 2 (2026-11-27) — halaman per-barang
+   Halaman detail/distribusi/peminjaman/pelaporan memakai layout
+   inline; aturan ini menumpuknya dengan aman di HP lewat hook
+   class yang ditambahkan ke view (desktop tidak berubah).
+   ============================================================ */
+@media (max-width: 768px) {
+    /* Header detail aset: judul di atas, tombol aksi wrap di bawahnya */
+    .page-head-flex {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+    .page-head-actions {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+    .page-head-actions > * {
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+    }
+
+    /* Grid statistik detail aset: 6 kolom -> 2 kolom */
+    .detail-stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+    .detail-stats-grid > div { padding: 12px !important; }
+
+    /* Kartu info aset: foto di atas, rincian di bawah */
+    .detail-main-card {
+        flex-direction: column !important;
+        padding: 16px !important;
+        gap: 16px !important;
+    }
+    .detail-photo { width: 100% !important; }
+    .detail-info-grid { grid-template-columns: 1fr 1fr !important; }
+    .detail-bottom-grid { grid-template-columns: 1fr !important; }
+
+    /* Hero per-barang (distribusi/peminjaman/pelaporan):
+       kartu info numpuk vertikal, ilustrasi samping disembunyikan */
+    .hero-info-card {
+        min-width: 0 !important;
+        height: auto !important;
+        padding: 16px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+    .hero-side-img { display: none !important; }
+    .hero-stat-box {
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 12px !important;
+    }
+    .hero-blue-card {
+        width: 100% !important;
+        flex-shrink: 1 !important;
+    }
+
+    /* Banner sambutan dashboard: jangan paksa lebar minimum */
+    .welcome-banner { min-width: 0 !important; }
+}
+
+/* ============================================================
+   RESPONSIVE REFINEMENT 3 (2026-11-27) — hero Peminjaman,
+   header seksi, toolbar Pelaporan, pagination
+   ============================================================ */
+@media (max-width: 768px) {
+    /* Hero Peminjaman: tumpuk vertikal, teks selebar kartu */
+    .pinjam-hero-banner {
+        height: auto !important;
+        padding: 16px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+    .pinjam-hero-text {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    .pinjam-hero-stat {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Header seksi + kotak pencarian: tumpuk vertikal */
+    .section-head-flex {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+    .section-head-search {
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    .section-head-search input { width: 100% !important; }
+
+    /* Toolbar Pelaporan: padding sejajar kartu lain, pills rata & melipat */
+    .table-section .table-toolbar { padding: 16px 14px 8px !important; }
+    .toolbar-actions-flex {
+        flex-wrap: wrap !important;
+        width: 100% !important;
+    }
+    .toolbar-actions-flex > * {
+        flex: 1 1 auto !important;
+        white-space: nowrap !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
+    .status-tabs {
+        padding: 0 14px 8px !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    .status-tab { max-width: 100% !important; }
+
+    /* Pagination DataTables: selalu di tengah, melipat rapi */
+    .dt-bottom {
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    .dataTables_wrapper .dataTables_paginate {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 4px !important;
+        float: none !important;
+        margin: 0 auto !important;
+    }
+    .dataTables_wrapper .dataTables_paginate > span {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+    }
+}
+
+
+/* ============================================================
+   RESPONSIVE REFINEMENT 4 (2026-11-27) — hero Helpdesk/Pelaporan/
+   Pengajuan, mini stats Peminjaman, dan grid kartu/modal
+   ============================================================ */
+@media (max-width: 768px) {
+    /* Hero banner (Helpdesk, Pelaporan Rusak, Pengajuan):
+       tumpuk vertikal, teks selebar kartu, ilustrasi samping tersembunyi via .hero-side-img */
+    .page-hero-banner,
+    .helpdesk-header.page-hero-banner {
+        min-width: 0 !important;
+        height: auto !important;
+        padding: 16px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+    .helpdesk-header.page-hero-banner {
+        text-align: left !important;
+    }
+    .page-hero-text {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    .page-hero-stat {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Pembungkus hero flex (Pengajuan & halaman barang) */
+    .hero-wrap,
+    .hero-split {
+        flex-direction: column !important;
+        gap: 12px !important;
+    }
+    .hero-wrap > div {
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: unset !important;
+    }
+
+    /* Mini stat cards Peminjaman: kecil dan berdampingan di HP */
+    .pinjam-mini-stats {
+        flex-direction: row !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+    .pinjam-mini-stats > div {
+        flex: 1 !important;
+        min-width: 0 !important;
+        padding: 10px 12px !important;
+    }
+    .pinjam-mini-stats i {
+        font-size: 22px !important;
+    }
+
+    /* Grid kartu barang Peminjaman: 2 kolom rapi di HP */
+    .pinjam-barang-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+    }
+    .pinjam-barang-grid > * {
+        min-width: 0 !important;
+    }
+    .pinjam-barang-grid .barang-card {
+        padding: 12px !important;
+    }
+
+    /* Halaman Kelola Sistem: hero & grid menu 1 kolom penuh */
+    .kelola-hero-row {
+        flex-direction: column !important;
+        gap: 12px !important;
+    }
+    .kelola-hero-row > div {
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 16px !important;
+    }
+    .kelola-menu-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    /* Panel filter Distribusi Barang: 1 kolom di HP */
+    .distribusi-filter-grid {
+        grid-template-columns: 1fr !important;
+        padding: 14px !important;
+        gap: 14px !important;
+    }
+
+    /* Grid metadata 3 kolom di dalam modal detail: tumpuk 1 kolom */
+    .modal-meta-grid-3 {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+}
+
+/* ============================================================
+   RESPONSIVE REFINEMENT 5 (2026-11-27) — baris cari+tambah di
+   toolbar (Jurusan/Kategori/Kategori Utama) & popup SweetAlert
+   ============================================================ */
+@media (max-width: 768px) {
+    .toolbar-search-row {
+        flex-wrap: wrap !important;
+        width: 100% !important;
+    }
+    .toolbar-search-box { flex: 1 1 170px !important; }
+    .toolbar-search-box input { width: 100% !important; }
+
+    /* Popup konfirmasi SweetAlert jangan melebihi layar HP kecil */
+    .swal2-popup.my-swal-popup {
+        width: min(380px, calc(100vw - 32px)) !important;
+    }
+}

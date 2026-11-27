@@ -112,9 +112,9 @@
      Hero
 ═══════════════════════════════════════════ -->
 <div class="hero-wrap" style="display:flex;gap:20px;margin-bottom:24px;flex-wrap:wrap;">
-    <div style="flex:1;min-width:280px;background:white;border-radius:16px;padding:0 30px;border:1px solid #E5E7EB;box-shadow:0 2px 8px rgba(0,0,0,.04);display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;height: 140px;">
-        <img src="<?= base_url('image/header-pengajuan.png') ?>" alt="Avatar" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
-        <div style="z-index:1; margin-left: 200px; padding: 20px 0;">
+    <div class="page-hero-banner" style="flex:1;min-width:280px;background:white;border-radius:16px;padding:0 30px;border:1px solid #E5E7EB;box-shadow:0 2px 8px rgba(0,0,0,.04);display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;height: 140px;">
+        <img class="hero-side-img" src="<?= base_url('image/header-pengajuan.png') ?>" alt="Avatar" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
+        <div class="page-hero-text" style="z-index:1; margin-left: 200px; padding: 20px 0;">
             <h1 style="font-size:24px;font-weight:800;color:#1F2937;margin-bottom:8px;">
                 <span style="color:#F05A1A;">Pengajuan</span> Inventaris
             </h1>
@@ -213,7 +213,7 @@
                 </div>
             </form>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;" class="no-print">
+        <div style="display:flex;gap:8px;align-items:center;" class="no-print toolbar-actions-flex">
             <?php
             $tabs = [
                 ''         => ['label'=>'Semua',   'clr'=>'#6B7280'],
@@ -721,7 +721,7 @@
                     </div>
                 </div>
                 
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding-top:16px;border-top:1px dashed #E5E7EB;">
+                <div class="modal-meta-grid-3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding-top:16px;border-top:1px dashed #E5E7EB;">
                     <div>
                         <div style="font-size:11px;color:#6B7280;display:flex;align-items:center;gap:4px;margin-bottom:4px;"><i class="ri-git-merge-line"></i> Kategori Pengajuan</div>
                         <div style="font-size:14px;font-weight:600;color:#374151;text-transform:capitalize;" id="detail_kategori_pengajuan"></div>

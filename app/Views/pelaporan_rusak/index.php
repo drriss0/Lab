@@ -131,9 +131,9 @@ $cntDikembalikan = count(array_filter($laporan_list, fn($l) => $l['status'] === 
 ═══════════════════════════════════════════ -->
 <div id="section-hero" style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
     <!-- Welcome banner -->
-    <div style="flex:1;min-width:280px;background:white;border-radius:16px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;height: 140px;box-shadow:0 1px 3px rgba(0,0,0,.05);">
-        <img src="<?= base_url('image/header.png') ?>" alt="Avatar" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
-        <div style="z-index:1; margin-left: 200px; padding: 20px 0;">
+    <div class="page-hero-banner" style="flex:1;min-width:280px;background:white;border-radius:16px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;height: 140px;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+        <img class="hero-side-img" src="<?= base_url('image/header.png') ?>" alt="Avatar" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
+        <div class="page-hero-text" style="z-index:1; margin-left: 200px; padding: 20px 0;">
             <h1 style="font-size:22px;font-weight:800;color:#374151;margin-bottom:6px;">
                 <span style="color:#EF4444;">Pelaporan</span> Barang Rusak
             </h1>
@@ -145,7 +145,7 @@ $cntDikembalikan = count(array_filter($laporan_list, fn($l) => $l['status'] === 
         <!-- Decorative icon -->
         <i class="ri-alarm-warning-fill" style="position:absolute;right:-10px;bottom:-10px;font-size:120px;color:rgba(239,68,68,.07);pointer-events:none;"></i>
         <!-- Stats mini -->
-        <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:14px 22px;text-align:center;min-width:130px;z-index:1;">
+        <div class="page-hero-stat" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:14px 22px;text-align:center;min-width:130px;z-index:1;">
             <div style="font-size:32px;font-weight:800;color:#EF4444;line-height:1;margin-bottom:4px;"><?= $stats['total_unit'] ?></div>
             <div style="font-size:12px;font-weight:600;color:#EF4444;">Unit Rusak<br>Tercatat</div>
         </div>
@@ -229,7 +229,7 @@ $cntDikembalikan = count(array_filter($laporan_list, fn($l) => $l['status'] === 
                 </div>
             </form>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div class="toolbar-actions-flex" style="display:flex;gap:8px;align-items:center;">
             <!-- Filter tingkat kerusakan -->
             <a href="<?= base_url('pelaporan-rusak') . ($keyword ? '?q='.urlencode($keyword) : '') ?>"
                style="background:<?= !$filter_tingkat ? '#F05A1A' : 'white' ?>;color:<?= !$filter_tingkat ? 'white' : '#6B7280' ?>;border:1px solid <?= !$filter_tingkat ? '#F05A1A' : '#E5E7EB' ?>;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;">

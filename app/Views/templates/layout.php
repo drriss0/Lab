@@ -879,6 +879,21 @@
     });
 </script>
 
+<script>
+// Logout otomatis setelah 20 menit tanpa aktivitas (sinkron dengan timeout sesi di server)
+(function () {
+    var idleLimit = 20 * 60 * 1000, timer;
+    function resetIdle() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { window.location.href = '<?= base_url('logout') ?>'; }, idleLimit);
+    }
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'].forEach(function (evt) {
+        document.addEventListener(evt, resetIdle, { passive: true });
+    });
+    resetIdle();
+})();
+</script>
+
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

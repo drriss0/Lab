@@ -29,6 +29,25 @@ class RoleFilter implements FilterInterface
                 ->with('error', 'Silakan login terlebih dahulu.');
         }
 
+        // Timeout sesi: logout otomatis setelah 20 menit tanpa aktivitas.
+        // last_activity diperbarui di setiap request yang lolos filter ini,
+        // jadi sesi hanya mati bila benar-benar tidak ada aktivitas.
+        $lastActivity = (int) ($session->get('last_activity') ?? 0);
+        if ($lastActivity > 0 && (time() - $lastActivity) > 1200) {
+            // Cabut semua kunci otoritas dari sesi (tanpa destroy/regenerate,
+            // agar pesan flash di redirect ini tersimpan normal), lalu
+            // arahkan ke login dengan penjelasan.
+            $session->remove([
+                'logged_in', 'user_id', 'user_nama', 'user_role', 'user_email',
+                'user_username', 'user_id_ruangan', 'auth_fingerprint', 'last_activity',
+            ]);
+
+            return redirect()->to(base_url('login'))
+                ->with('error_title', 'Sesi Berakhir')
+                ->with('error_desc', 'Sesi berakhir karena tidak ada aktivitas selama 20 menit. Silakan login kembali.');
+        }
+        $session->set('last_activity', time());
+
         // Otorisasi tidak boleh bergantung pada snapshot role/status saat login.
         // Perubahan password, role, ruangan, status aktif, atau penghapusan akun
         // mengubah fingerprint dan mencabut seluruh session lama pada request berikutnya.

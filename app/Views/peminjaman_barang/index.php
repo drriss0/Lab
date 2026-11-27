@@ -109,9 +109,9 @@
 =========================================================== -->
 <div id="section-hero" style="display:flex;gap:20px;margin-bottom:24px;flex-wrap:wrap;">
     <!-- Banner -->
-    <div style="flex:1;min-width:280px;background:white;border-radius:16px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 3px rgba(0,0,0,.05);position:relative;overflow:hidden;height: 140px;">
-        <img src="<?= base_url('image/header-peminjaman.png') ?>" alt="Avatar" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
-        <div style="z-index:1; margin-left: 200px; padding: 20px 0;">
+    <div class="pinjam-hero-banner" style="flex:1;min-width:280px;background:white;border-radius:16px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 3px rgba(0,0,0,.05);position:relative;overflow:hidden;height: 140px;">
+        <img class="hero-side-img" src="<?= base_url('image/header-peminjaman.png') ?>" alt="Avatar" style="height: 100%; width: auto; position: absolute; bottom: 0; left: 20px;" onerror="this.style.display='none'" />
+        <div class="pinjam-hero-text" style="z-index:1; margin-left: 200px; padding: 20px 0;">
             <h1 style="font-size:22px;font-weight:700;color:#374151;margin-bottom:6px;">
                 <span style="color:#F05A1A;">Peminjaman</span> Barang FTIK
             </h1>
@@ -119,14 +119,14 @@
                 Barang tersedia adalah yang telah dialokasikan<br>khusus untuk peminjaman melalui menu Distribusi.
             </p>
         </div>
-        <div style="background:#FFF3EE;border:1px solid #FFDDC9;border-radius:10px;padding:14px 22px;text-align:center;min-width:120px;z-index:1;">
+        <div class="pinjam-hero-stat" style="background:#FFF3EE;border:1px solid #FFDDC9;border-radius:10px;padding:14px 22px;text-align:center;min-width:120px;z-index:1;">
             <div style="font-size:30px;font-weight:800;color:#F05A1A;line-height:1;"><?= (int)$total_sedang_dipinjam ?></div>
             <div style="font-size:11px;color:#F05A1A;font-weight:600;margin-top:4px;">Sedang Dipinjam</div>
         </div>
     </div>
 
     <!-- Stats mini -->
-    <div style="display:flex;flex-direction:column;gap:10px;min-width:240px;">
+    <div class="pinjam-mini-stats" style="display:flex;flex-direction:column;gap:10px;min-width:240px;">
         <div style="background:#3B82F6;border-radius:12px;padding:14px 20px;color:white;display:flex;align-items:center;justify-content:space-between;">
             <div><div style="font-size:20px;font-weight:800;"><?= (int)$total_kembali ?></div><div style="font-size:12px;opacity:.85;">Sudah Kembali Hari Ini</div></div>
             <i class="ri-checkbox-circle-line" style="font-size:28px;opacity:.4;"></i>
@@ -150,21 +150,21 @@
      Section A: Daftar Barang Tersedia (Cards)
 =========================================================== -->
 <div id="section-a-barang" style="margin-bottom:28px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <div class="section-head-flex" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <div>
             <h2 style="font-size:18px;font-weight:700;color:#1F2937;margin:0;">Barang Tersedia untuk Dipinjam</h2>
             <p style="font-size:12px;color:#9CA3AF;margin:4px 0 0;">
                 Hanya barang yang telah didistribusikan khusus untuk peminjaman yang muncul di sini
             </p>
         </div>
-        <div style="background:white;border:1px solid #E5E7EB;border-radius:8px;padding:8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(0,0,0,0.02);">
+        <div class="section-head-search" style="background:white;border:1px solid #E5E7EB;border-radius:8px;padding:8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(0,0,0,0.02);">
             <i class="ri-search-line" style="color:#9CA3AF;"></i>
             <input type="text" id="cariBarangCard" placeholder="Cari barang..."
                    style="border:none;background:transparent;outline:none;font-size:13px;color:#374151;width:180px;">
         </div>
     </div>
 
-    <div id="gridBarang" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;">
+    <div id="gridBarang" class="pinjam-barang-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;">
         <?php if (empty($barang_list)): ?>
             <div style="grid-column:1/-1;text-align:center;padding:60px 40px;color:#9CA3AF;">
                 <i class="ri-hand-coin-line" style="font-size:56px;display:block;margin-bottom:16px;color:#F3D7C8;"></i>

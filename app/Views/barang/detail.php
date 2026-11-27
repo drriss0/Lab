@@ -157,14 +157,14 @@ $total = (int)$b['stok_gudang'] + (int)$b['jumlah_digunakan'] + (int)($b['stok_p
 </div>
 
 <!-- Breadcrumb & Page Header -->
-<div class="print-hide" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-top: 8px;">
+<div class="print-hide page-head-flex" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-top: 8px;">
     <div style="font-size: 20px; font-weight: 700; color: #1F2937; display: flex; align-items: center; gap: 12px;">
         <a href="<?= base_url('dashboard') ?>" style="color: #4B5563; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; text-decoration: none; border-radius: 10px; background: #F3F4F6; transition: all 0.2s; border: 1px solid #E5E7EB;" onmouseover="this.style.background='#E5E7EB'; this.style.color='#1F2937';" onmouseout="this.style.background='#F3F4F6'; this.style.color='#4B5563';" title="Kembali ke Dashboard">
             <i class="ri-arrow-left-line" style="font-size: 20px;"></i>
         </a>
         <span>Detail Aset: <span style="color: var(--primary);"><?= esc($b['nama_barang']) ?></span></span>
     </div>
-    <div style="display:flex;gap:12px;">
+    <div class="page-head-actions" style="display:flex;gap:12px;">
         <button class="btn btn-outline" onclick="openModal('modalRestockBarang')" style="border: 1px solid #10B981; color: #10B981; background: transparent; padding: 10px 20px; font-size: 13px; border-radius: 6px; display: flex; align-items: center; gap: 6px; font-weight: 500;">
             <i class="ri-add-box-line" style="font-size: 16px;"></i> Restock
         </button>
@@ -180,7 +180,7 @@ $total = (int)$b['stok_gudang'] + (int)$b['jumlah_digunakan'] + (int)($b['stok_p
 <!-- ============================================================
      Stats Cards
 ============================================================ -->
-<div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 24px;">
+<div class="detail-stats-grid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 24px;">
     <!-- Total Aset -->
     <div style="background: #FFFFFF; border: 1px solid var(--gray-200); border-radius: 12px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); display: flex; flex-direction: column; gap: 12px;">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -251,10 +251,10 @@ $total = (int)$b['stok_gudang'] + (int)$b['jumlah_digunakan'] + (int)($b['stok_p
 <!-- ============================================================
      Info Barang
 ============================================================ -->
-<div style="background: #FFFFFF; border: 1px solid var(--gray-200); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); margin-bottom: 24px; display: flex; gap: 24px; align-items: stretch;">
+<div class="detail-main-card" style="background: #FFFFFF; border: 1px solid var(--gray-200); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); margin-bottom: 24px; display: flex; gap: 24px; align-items: stretch;">
     
     <!-- Foto / Image -->
-    <div style="width: 200px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+    <div class="detail-photo" style="width: 200px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
         <?php 
         $foto = !empty($b['foto_barang']) ? base_url('uploads/' . $b['foto_barang']) : '';
         if ($foto): ?>
@@ -274,7 +274,7 @@ $total = (int)$b['stok_gudang'] + (int)$b['jumlah_digunakan'] + (int)($b['stok_p
         <p style="font-size: 16px; color: var(--gray-800); font-weight: 700; margin: 0 0 20px 0;">
             (Kode: <?= esc($b['kode_barang']) ?>)
         </p>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+        <div class="detail-info-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
             <div style="background: #F9FAFB; border: 1px solid #F3F4F6; border-radius: 8px; padding: 12px 16px;">
                 <div style="font-size: 12px; font-weight: 600; color: var(--gray-500); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">Merk</div>
                 <div style="font-size: 15px; font-weight: 700; color: var(--gray-800);"><?= esc($b['merk'] ?: '—') ?></div>
@@ -319,7 +319,7 @@ $total = (int)$b['stok_gudang'] + (int)$b['jumlah_digunakan'] + (int)($b['stok_p
 <!-- ============================================================
      2 Kolom bawah: Distribusi Terbanyak + Aktivitas Terakhir
 ============================================================ -->
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+<div class="detail-bottom-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
 
     <!-- Distribusi Terbanyak -->
     <div style="background: #FFFFFF; border: 1px solid var(--gray-200); border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">

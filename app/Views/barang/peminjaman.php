@@ -26,9 +26,9 @@
 <?php endif; ?>
 
 <!-- Info Card & Action Section -->
-<div style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;">
+<div class="hero-split" style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;">
     <!-- White Card (Info) -->
-    <div style="flex: 1; min-width: 320px; background: #FFFFFF; border-radius: 12px; padding: 24px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--gray-200); box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+    <div class="hero-info-card" style="flex: 1; min-width: 320px; background: #FFFFFF; border-radius: 12px; padding: 24px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--gray-200); box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
         <div style="flex: 1; padding-right: 20px;">
             <div style="font-size:16px;font-weight:700;color:var(--gray-800);">Peminjaman Barang</div>
             <div style="font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 8px;"><?= esc($b['nama_barang']) ?></div>
@@ -36,14 +36,14 @@
                 Catat dan kelola aset yang dipinjam oleh individu (Dosen/Mahasiswa/Staf)<br>untuk memastikan ketersediaan dan keamanan barang fakultas.
             </p>
         </div>
-        <div style="background: #FCECE4; border: 1px solid #F3C4AD; border-radius: 8px; padding: 16px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 140px;">
+        <div class="hero-stat-box" style="background: #FCECE4; border: 1px solid #F3C4AD; border-radius: 8px; padding: 16px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 140px;">
             <div style="font-size: 32px; font-weight: 800; color: var(--primary); line-height: 1;"><?= $total_dipinjam ?></div>
             <div style="font-size: 11px; color: var(--primary); margin-top: 8px; font-weight: 500;">Barang Dipinjam</div>
         </div>
     </div>
 
     <!-- Blue Card (Action) -->
-    <div style="width: 260px; background: #407BFF; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 12px rgba(64, 123, 255, 0.25);">
+    <div class="hero-blue-card" style="width: 260px; background: #407BFF; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 12px rgba(64, 123, 255, 0.25);">
         <i class="ri-folder-add-fill" style="position: absolute; top: 10px; right: -10px; font-size: 80px; color: rgba(255,255,255,0.15); transform: rotate(-10deg);"></i>
         <div style="color: white; font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 14px; z-index: 1;">
             Pendataan<br/>Peminjaman Barang
